@@ -1,0 +1,17 @@
+# Phase 0 documentation of the deterministic smoke parameters.
+# The CLI accepts these values explicitly; configuration loading is deferred.
+model:
+  s0: 100.0
+  r: 0.0
+  q: 0.0
+  sigma: 0.2
+  maturity: 0.25
+contract:
+  strike: 100.0
+simulation:
+  paths: 100000
+  steps: 21
+  seed: 20260827
+validation:
+  confidence_level: 0.95
+  maximum_standard_errors: 4.0
