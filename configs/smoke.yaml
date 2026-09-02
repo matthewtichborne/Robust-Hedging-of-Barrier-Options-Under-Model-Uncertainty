@@ -29,3 +29,9 @@ phase_two:
   monitoring_grids: [7, 21, 63, 126, 252]
   hedge_steps: 63
   cost_rates: [0.0, 0.0005]
+phase_three:
+  paths: 30000
+  max_steps: 252
+  seed: 20260903
+  step_grid: [21, 63, 252]
+  psi_threshold: 1.5

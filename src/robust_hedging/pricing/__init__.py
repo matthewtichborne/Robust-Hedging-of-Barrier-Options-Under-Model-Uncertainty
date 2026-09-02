@@ -7,6 +7,7 @@ from robust_hedging.pricing.black_scholes import (
     black_scholes_call_greeks,
     black_scholes_call_price,
 )
+from robust_hedging.pricing.heston_fourier import heston_call_price
 from robust_hedging.pricing.monte_carlo import MonteCarloEstimate, monte_carlo_price
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     "MonteCarloEstimate",
     "UpAndOutCallValue",
     "black_scholes_up_and_out_call",
+    "heston_call_price",
     "black_scholes_call_greeks",
     "black_scholes_call_price",
     "monte_carlo_price",

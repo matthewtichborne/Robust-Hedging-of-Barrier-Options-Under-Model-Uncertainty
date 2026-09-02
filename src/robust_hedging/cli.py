@@ -5,8 +5,10 @@ import json
 
 from robust_hedging.derivatives.contracts import UpAndOutCall
 from robust_hedging.models.gbm import GBMParameters
+from robust_hedging.models.heston import HestonParameters
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_one import validate_phase_one
+from robust_hedging.validation.phase_three import validate_phase_three
 from robust_hedging.validation.phase_two import validate_phase_two
 
 
@@ -48,6 +50,12 @@ def _parser() -> argparse.ArgumentParser:
     phase_two.add_argument("--paths", type=int, default=30_000)
     phase_two.add_argument("--max-steps", type=int, default=252)
     phase_two.add_argument("--seed", type=int, default=20260902)
+    heston = subparsers.add_parser(
+        "validate-heston", help="run the frozen Phase 3 Heston validation laboratory"
+    )
+    heston.add_argument("--paths", type=int, default=30_000)
+    heston.add_argument("--max-steps", type=int, default=252)
+    heston.add_argument("--seed", type=int, default=20260903)
     return parser
 
 
@@ -111,6 +119,27 @@ def main() -> None:
         )
         print(json.dumps(phase_two_report.to_dict(), indent=2, sort_keys=True))
         if not phase_two_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-heston":
+        heston_report = validate_phase_three(
+            HestonParameters(
+                s0=100.0,
+                v0=0.04,
+                r=0.0,
+                q=0.0,
+                kappa=2.0,
+                theta=0.04,
+                xi=0.5,
+                rho=-0.7,
+                maturity=0.25,
+            ),
+            strike=100.0,
+            n_paths=args.paths,
+            max_steps=args.max_steps,
+            seed=args.seed,
+        )
+        print(json.dumps(heston_report.to_dict(), indent=2, sort_keys=True))
+        if not heston_report.passed:
             raise SystemExit(1)
 
 

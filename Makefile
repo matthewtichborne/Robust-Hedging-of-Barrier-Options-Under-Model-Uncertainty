@@ -1,4 +1,4 @@
-.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two reproduce-smoke
+.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two validate-heston reproduce-smoke
 
 test:
 	.venv/bin/python -m pytest
@@ -18,6 +18,9 @@ validate-phase-one:
 
 validate-phase-two:
 	.venv/bin/robust-hedging validate-phase-two --paths 30000 --max-steps 252 --seed 20260902
+
+validate-heston:
+	.venv/bin/robust-hedging validate-heston --paths 30000 --max-steps 252 --seed 20260903
 
 reproduce-smoke:
 	./scripts/reproduce.sh

@@ -22,3 +22,7 @@ cd "$project_dir"
   --paths 30000 \
   --max-steps 252 \
   --seed 20260902
+.venv/bin/robust-hedging validate-heston \
+  --paths 30000 \
+  --max-steps 252 \
+  --seed 20260903

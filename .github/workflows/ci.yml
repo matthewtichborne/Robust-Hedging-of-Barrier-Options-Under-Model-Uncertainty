@@ -21,3 +21,4 @@ jobs:
       - run: robust-hedging validate-gbm --paths 100000 --steps 21 --seed 20260827
       - run: robust-hedging validate-phase-one --paths 30000 --max-steps 126 --seed 20260828
       - run: robust-hedging validate-phase-two --paths 30000 --max-steps 252 --seed 20260902
+      - run: robust-hedging validate-heston --paths 30000 --max-steps 252 --seed 20260903

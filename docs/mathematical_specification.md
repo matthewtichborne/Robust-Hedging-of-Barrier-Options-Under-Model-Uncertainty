@@ -167,3 +167,94 @@ For the quadrature oracle, log spot is a Brownian motion with drift
 \(m=r-q-\sigma^2/2\) killed at \(\log H\). Its transition density is the unrestricted
 Gaussian density minus the drift-weighted image density. The discounted payoff is
 integrated over \([\log K,\log H]\).
+
+## Heston model
+
+Under the risk-neutral measure,
+
+\[
+\frac{dS_t}{S_t}=(r-q)dt+\sqrt{v_t}\,dW_t^S,
+\qquad
+dv_t=\kappa(\theta-v_t)dt+\xi\sqrt{v_t}\,dW_t^v,
+\]
+
+with \(d\langle W^S,W^v\rangle_t=\rho\,dt\). Independent normals
+\(Z_v,Z_\perp\) produce \(Z_S=\rho Z_v+\sqrt{1-\rho^2}Z_\perp\).
+
+### Projected full-truncation Euler reference
+
+With \(v_i^+=\max(v_i,0)\),
+
+\[
+\tilde v_{i+1}=v_i+\kappa(\theta-v_i^+)\Delta t
++\xi\sqrt{v_i^+\Delta t}\,Z_v,
+\qquad v_{i+1}=\max(\tilde v_{i+1},0),
+\]
+
+\[
+\log(S_{i+1}/S_i)=(r-q-v_i^+/2)\Delta t
++\sqrt{v_i^+\Delta t}\,Z_S.
+\]
+
+The final projection keeps stored variance non-negative but introduces documented
+discretisation bias. This scheme is a debugging reference, not the production engine.
+
+### Andersen quadratic-exponential variance
+
+Let \(m\) and \(s^2\) be the exact conditional CIR mean and variance and
+\(\psi=s^2/m^2\). For \(\psi\le1.5\), QE samples
+
+\[
+v_{i+1}=a(\sqrt{b^2}+Z_v)^2,
+\]
+
+with \(a\) and \(b^2\) chosen to match \(m,s^2\). Above the threshold it uses a mass
+\(p=(\psi-1)/(\psi+1)\) at zero and an exponential tail with
+\(\beta=(1-p)/m\).
+
+Spot uses the standard QE coefficients \(K_1,\ldots,K_4\):
+
+\[
+\Delta\log S=(r-q)\Delta t+K_0+K_1v_i+K_2v_{i+1}
++\sqrt{K_3v_i+K_4v_{i+1}}Z_\perp.
+\]
+
+Rather than using a fixed approximate \(K_0\), the implementation calculates the
+conditional moment-generating function of the active QE branch at
+\(A=K_2+K_4/2\) and sets
+
+\[
+K_0=-(K_1+K_3/2)v_i-\log\mathbb{E}_i[e^{Av_{i+1}}].
+\]
+
+This makes the conditional expected gross spot return exactly
+\(e^{(r-q)\Delta t}\) whenever the required moment exists.
+
+### Deterministic variance limit
+
+When \(\xi=0\),
+
+\[
+v_{t+\Delta t}=\theta+(v_t-\theta)e^{-\kappa\Delta t},
+\]
+
+\[
+\int_t^{t+\Delta t}v_sds=\theta\Delta t
++(v_t-\theta)\frac{1-e^{-\kappa\Delta t}}{\kappa}.
+\]
+
+Both schemes use these exact expressions. Correlation is irrelevant because the
+variance Brownian shock disappears.
+
+### Semi-analytic European price
+
+The independent reference evaluates the standard Heston characteristic function and
+
+\[
+C_0=S_0e^{-qT}P_1-Ke^{-rT}P_2,
+\]
+
+where each probability is a one-dimensional Fourier integral. The complex square-root
+branch is chosen with non-negative real part and integration is truncated only after
+cutoff-stability validation. When \(\xi=0\), the implementation reduces directly to
+Black--Scholes using exact average integrated variance.

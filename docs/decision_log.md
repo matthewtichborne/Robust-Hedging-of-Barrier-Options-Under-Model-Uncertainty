@@ -101,3 +101,44 @@
   final-date liquidation costs.
 - Full outputs are recorded in `docs/phase_two_validation.md`. No Phase 3 generator or
   final stress-suite artifact was created or inspected.
+
+## 2026-09-02 — Phase 3 design freeze
+
+- Kept the plan's provisional nominal Heston vector and explicitly recorded its
+  Feller ratio of 0.64 rather than projecting it into the Feller condition.
+- Chose projected full-truncation Euler as a transparent debugging reference and
+  Andersen QE with `psi_c = 1.5` plus conditional martingale correction as production.
+- Added exact deterministic-variance handling at `xi = 0` to avoid singular scheme
+  formulas and provide a clean limiting-case oracle. Both schemes ignore `rho` and use
+  the same spot-normal stream because the variance Brownian shock vanishes.
+- Chose an independent characteristic-function `P1/P2` European-call pricer with a
+  stable square-root branch.
+- Froze refinement grids, driver coupling, seed, and pass conditions in
+  `docs/phase_three_validation.md` before recording results.
+- Before accepting results, increased the Fourier integration cutoff from 150 to 250
+  after the stability test measured a `6.1e-7` truncation difference at 150. Cutoffs
+  250 and 300 agree within `5.3e-11`; stochastic tolerances were not changed.
+- Before final acceptance, tightened refinement validation to require monotonically
+  shrinking paired QE/Euler price differences and a finest-grid difference within four
+  paired standard errors. Added explicit handling and tests for the absorbing
+  `v0 = theta = 0` variance state.
+- Preserved the frozen random-stream order (variance normals, independent spot normals,
+  then uniforms) when clipping generated uniforms into the open unit interval. A
+  pre-commit reproduction run detected and prevented an accidental seed-identity
+  change.
+
+## 2026-09-02 — Phase 3 validation result
+
+- All 60 accounting, unit, analytic, and numerical tests passed.
+- The independent semi-analytic call price was 3.773262. Finest QE and Euler Monte
+  Carlo prices were within two standard errors of that value.
+- Empirical Brownian correlation was -0.699991 against the -0.70 target; finest mean
+  terminal variances were 0.040362 (QE) and 0.040395 (Euler) against 0.04.
+- Discounted-spot martingale errors were -2.101 SE (QE) and -2.085 SE (Euler), within
+  the frozen four-SE threshold.
+- The absolute paired QE/Euler call difference contracted from 0.015920 at 21 steps to
+  0.001737 at 252 steps and was within four paired standard errors of zero.
+- The `xi = 0` variance trajectory was exact to machine representation, and its Monte
+  Carlo call price passed the independent deterministic-variance reference.
+- Full outputs are recorded in `docs/phase_three_validation.md`. Bates, regime
+  switching, learned hedges, and the final stress suite remain untouched.
