@@ -9,7 +9,7 @@ from robust_hedging.models.heston import HestonParameters
 from robust_hedging.pricing.black_scholes import black_scholes_call_price
 
 
-def _characteristic_function(argument: complex, parameters: HestonParameters) -> complex:
+def heston_characteristic_function(argument: complex, parameters: HestonParameters) -> complex:
     """Return the Heston characteristic function of log terminal spot."""
     if parameters.xi == 0.0:
         integrated_variance = (
@@ -80,9 +80,9 @@ def heston_call_price(
 
     def integrand(u: float, probability: int) -> float:
         active_u = max(u, 1e-12)
-        characteristic = _characteristic_function(complex(active_u), parameters)
+        characteristic = heston_characteristic_function(complex(active_u), parameters)
         if probability == 1:
-            characteristic = _characteristic_function(complex(active_u, -1.0), parameters) / (
+            characteristic = heston_characteristic_function(complex(active_u, -1.0), parameters) / (
                 forward_spot
             )
         value = cmath.exp(-1j * active_u * log_strike) * characteristic / (1j * active_u)

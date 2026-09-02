@@ -1,0 +1,28 @@
+environment_id: development_regime_phase4
+model: two_state_regime_switching_heston
+parameters:
+  s0: 100.0
+  r: 0.0
+  q: 0.0
+  maturity: 0.25
+  initial_high_probability: 0.2
+  transition_matrix:
+    - [0.98, 0.02]
+    - [0.05, 0.95]
+  low:
+    v0: 0.0225
+    kappa: 3.0
+    theta: 0.0225
+    xi: 0.3
+    rho: -0.5
+  high:
+    v0: 0.09
+    kappa: 1.5
+    theta: 0.09
+    xi: 0.8
+    rho: -0.8
+notes:
+  status: disclosed_development_validator
+  final_stress_suite: false
+  transition_interpretation: per_simulation_step_at_63_steps
+  regime_observability: evaluation_only

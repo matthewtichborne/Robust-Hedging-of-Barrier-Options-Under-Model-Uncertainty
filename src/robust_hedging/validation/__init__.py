@@ -1,17 +1,23 @@
 """Numerical validation experiments."""
 
+from robust_hedging.validation.bates import BatesValidationReport, validate_bates
 from robust_hedging.validation.gbm_reference import GBMValidationReport, validate_gbm_reference
 from robust_hedging.validation.phase_one import PhaseOneValidationReport, validate_phase_one
 from robust_hedging.validation.phase_three import PhaseThreeValidationReport, validate_phase_three
 from robust_hedging.validation.phase_two import PhaseTwoValidationReport, validate_phase_two
+from robust_hedging.validation.regime import RegimeValidationReport, validate_regime_switching
 
 __all__ = [
     "GBMValidationReport",
+    "BatesValidationReport",
     "PhaseOneValidationReport",
     "PhaseTwoValidationReport",
     "PhaseThreeValidationReport",
+    "RegimeValidationReport",
+    "validate_bates",
     "validate_gbm_reference",
     "validate_phase_one",
     "validate_phase_two",
     "validate_phase_three",
+    "validate_regime_switching",
 ]

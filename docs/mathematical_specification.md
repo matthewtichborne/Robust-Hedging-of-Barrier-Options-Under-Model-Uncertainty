@@ -258,3 +258,44 @@ where each probability is a one-dimensional Fourier integral. The complex square
 branch is chosen with non-negative real part and integration is truncated only after
 cutoff-stability validation. When \(\xi=0\), the implementation reduces directly to
 Black--Scholes using exact average integrated variance.
+
+## Bates jump-stochastic-volatility model
+
+The disclosed Phase 4 generator augments Heston with an independent compound-Poisson
+jump process:
+
+\[
+\frac{dS_t}{S_{t-}}=(r-q-\lambda\kappa_J)dt+\sqrt{v_t}\,dW_t^S
++(J-1)dN_t,
+\qquad \log J\sim N(\mu_J,\sigma_J^2),
+\]
+
+where \(\kappa_J=\mathbb E[J-1]=e^{\mu_J+\sigma_J^2/2}-1\). For each interval the
+implementation draws \(N_i\sim\operatorname{Poisson}(\lambda\Delta t)\) and aggregates
+all log jumps exactly as
+
+\[
+L_i=N_i\mu_J+\sqrt{N_i}\sigma_J Z_i.
+\]
+
+It adds \(L_i-\lambda\kappa_J\Delta t\) to the QE-M log-spot transition. This preserves
+the risk-neutral spot drift while retaining the Phase 3 stochastic-variance engine.
+The independent vanilla reference multiplies the Heston characteristic function by
+the compensated compound-Poisson characteristic exponent.
+
+## Two-state regime-switching volatility model
+
+A hidden Markov state \(R_i\in\{0,1\}\) selects
+\((v_0,\kappa,\theta,\xi,\rho)_{R_i}\) over interval \([t_i,t_{i+1}]\). The chain moves
+at the interval end with the disclosed per-step transition matrix \(P\). Conditional on
+the current state, variance uses projected full-truncation Euler and spot uses
+
+\[
+\Delta\log S_i=(r-q)\Delta t-\tfrac12v_i^+\Delta t
++\sqrt{v_i^+\Delta t}\left(\rho_{R_i}Z_{v,i}
++\sqrt{1-\rho_{R_i}^2}Z_{\perp,i}\right).
+\]
+
+For \(\xi_{R_i}=0\), exact deterministic mean reversion and integrated variance replace
+the Euler transition. The regime path is diagnostic/evaluation metadata and is not an
+observable hedge input.

@@ -26,3 +26,11 @@ cd "$project_dir"
   --paths 30000 \
   --max-steps 252 \
   --seed 20260903
+.venv/bin/robust-hedging validate-bates \
+  --paths 30000 \
+  --steps 63 \
+  --seed 20260904
+.venv/bin/robust-hedging validate-regime \
+  --paths 30000 \
+  --steps 63 \
+  --seed 20260905

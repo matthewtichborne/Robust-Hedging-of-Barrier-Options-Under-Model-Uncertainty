@@ -3,6 +3,7 @@
 import math
 
 import numpy as np
+import numpy.typing as npt
 
 from robust_hedging.models.heston import (
     HestonDrivers,
@@ -22,8 +23,14 @@ def simulate_heston_qe(
     seed: int | None = None,
     drivers: HestonDrivers | None = None,
     psi_threshold: float = 1.5,
+    log_return_adjustments: npt.ArrayLike | None = None,
 ) -> HestonPaths:
-    """Simulate Heston using QE variance transitions and conditional martingale correction."""
+    """Simulate Heston using QE variance transitions and martingale correction.
+
+    Optional finite ``log_return_adjustments`` of shape ``(paths, steps)`` are added
+    after the diffusion update. Bates uses this hook for independently compensated
+    compound-Poisson increments; ordinary Heston callers leave it unset.
+    """
     if n_paths <= 0 or n_steps <= 0:
         raise ValueError("n_paths and n_steps must be strictly positive")
     if not 1.0 <= psi_threshold <= 2.0:
@@ -34,6 +41,13 @@ def simulate_heston_qe(
         n_paths=n_paths, n_steps=n_steps, seed=0 if seed is None else seed
     )
     validate_heston_drivers(active_drivers, n_paths=n_paths, n_steps=n_steps)
+    adjustments: npt.NDArray[np.float64] | None = None
+    if log_return_adjustments is not None:
+        adjustments = np.asarray(log_return_adjustments, dtype=np.float64)
+        if adjustments.shape != (n_paths, n_steps) or not np.isfinite(adjustments).all():
+            raise ValueError(
+                f"log_return_adjustments must be finite with shape {(n_paths, n_steps)}"
+            )
 
     dt = parameters.maturity / n_steps
     times = np.linspace(0.0, parameters.maturity, n_steps + 1, dtype=np.float64)
@@ -53,6 +67,8 @@ def simulate_heston_qe(
                 - 0.5 * integrated_variance
                 + np.sqrt(integrated_variance) * active_drivers.spot_independent_normal[:, step]
             )
+            if adjustments is not None:
+                log_increment += adjustments[:, step]
             spot[:, step + 1] = spot[:, step] * np.exp(log_increment)
         return HestonPaths(times=times, spot=spot, variance=variance)
 
@@ -127,6 +143,8 @@ def simulate_heston_qe(
             + k2 * next_variance
             + np.sqrt(diffusion_variance) * active_drivers.spot_independent_normal[:, step]
         )
+        if adjustments is not None:
+            log_increment += adjustments[:, step]
         variance[:, step + 1] = next_variance
         spot[:, step + 1] = spot[:, step] * np.exp(log_increment)
     return HestonPaths(times=times, spot=spot, variance=variance)

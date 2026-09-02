@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 3 complete
+## Current status: Phase 4 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -24,12 +24,17 @@ GBM/Black--Scholes validation laboratory:
 - projected full-truncation Euler and martingale-corrected Andersen QE Heston
   simulators;
 - an independent semi-analytic Heston European-call pricer;
+- a drift-compensated Bates generator with exact aggregate normal log jumps and an
+  independent Fourier call reference;
+- a jump-free two-state Markov regime-switching volatility generator with latent-state
+  diagnostics;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-Bates, regime switching, and neural policies are
-intentionally not implemented. The final stress suite has not been created or inspected.
+Neural policies are intentionally not implemented. The disclosed Phase 4 environments
+are validation fixtures, not final stress environments. The final stress suite has not
+been created or inspected.
 
 ## Set up
 
@@ -43,7 +48,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce Phase 0
+## Reproduce through Phase 4
 
 ```bash
 make test
@@ -53,6 +58,8 @@ make validate-gbm
 make validate-phase-one
 make validate-phase-two
 make validate-heston
+make validate-bates
+make validate-regime
 ```
 
 Or run the complete CPU-only check:
@@ -80,6 +87,9 @@ same values explicitly so Phase 0 does not yet need a configuration framework.
   contract, classical benchmark, monitoring-convergence checks, and verified results.
 - [`docs/phase_three_validation.md`](docs/phase_three_validation.md) freezes and reports
   Heston Euler/QE, martingale, moment, refinement, and semi-analytic price validation.
+- [`docs/phase_four_validation.md`](docs/phase_four_validation.md) freezes and reports
+  Bates jump and regime-switching transition, martingale, limiting-case, and fixture
+  validation.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

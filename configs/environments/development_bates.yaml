@@ -1,0 +1,20 @@
+environment_id: development_bates_phase4
+model: bates
+parameters:
+  s0: 100.0
+  v0: 0.04
+  r: 0.0
+  q: 0.0
+  kappa: 2.0
+  theta: 0.04
+  xi: 0.5
+  rho: -0.7
+  maturity: 0.25
+  jump_intensity: 1.0
+  mean_log_jump: -0.08
+  jump_volatility: 0.12
+notes:
+  status: disclosed_development_validator
+  final_stress_suite: false
+  jump_size: lognormal_multiplier
+  drift_compensation: exact_relative_jump_mean

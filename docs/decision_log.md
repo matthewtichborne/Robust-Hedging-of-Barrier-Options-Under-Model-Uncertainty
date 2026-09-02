@@ -142,3 +142,36 @@
   Carlo call price passed the independent deterministic-variance reference.
 - Full outputs are recorded in `docs/phase_three_validation.md`. Bates, regime
   switching, learned hedges, and the final stress suite remain untouched.
+
+## 2026-09-02 — Phase 4 design freeze
+
+- Defined independent lognormal compound-Poisson Bates jumps and used the exact
+  relative-jump compensator in the spot drift.
+- Aggregated multiple within-step normal log jumps exactly conditional on the Poisson
+  count, then added them to the already validated QE-M spot transition.
+- Selected a characteristic-function Bates vanilla price as an independent reference
+  and made zero jump intensity reproduce Heston paths bit for bit.
+- Defined a jump-free two-state Markov volatility generator in which the state at a
+  date selects interval parameters and the transition occurs at interval end.
+- Declared the transition matrix to be per step at the frozen 63-step grid and retained
+  the regime label as evaluation-only metadata.
+- Froze the disclosed development configurations, seeds, sample sizes, deterministic
+  fixtures, and pass criteria in `docs/phase_four_validation.md` before producing any
+  formal result.
+- Did not create or inspect the final stress suite and did not begin hedge training.
+
+## 2026-09-02 — Phase 4 validation result
+
+- Both disclosed 30,000-path, 63-step generator experiments passed every frozen
+  criterion without changing a tolerance.
+- Bates jump-count and aggregate log-jump moments matched their compound-Poisson
+  targets; its discounted spot was within 1.02 standard errors of the martingale
+  target, and its call price matched the independent Fourier reference.
+- Zero jump intensity reproduced QE-M Heston spot paths, variance paths, and Fourier
+  prices exactly.
+- Regime transition frequencies and date-by-date occupancy matched the Markov targets;
+  discounted spot was within 1.81 standard errors of its martingale target.
+- Deterministic fixtures confirmed exact alternating transitions and that the regime
+  before transition selects each interval's parameters.
+- The final stress suite remains uncreated and uninspected; learned hedging remains
+  out of scope through this phase.
