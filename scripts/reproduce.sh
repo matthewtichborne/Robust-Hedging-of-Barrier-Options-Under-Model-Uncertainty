@@ -34,3 +34,8 @@ cd "$project_dir"
   --paths 30000 \
   --steps 63 \
   --seed 20260905
+.venv/bin/robust-hedging validate-minimum-variance \
+  --training-paths 20000 \
+  --selection-paths 10000 \
+  --evaluation-paths 20000 \
+  --steps 63

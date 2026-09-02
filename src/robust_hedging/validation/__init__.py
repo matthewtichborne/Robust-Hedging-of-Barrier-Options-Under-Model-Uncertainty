@@ -2,6 +2,7 @@
 
 from robust_hedging.validation.bates import BatesValidationReport, validate_bates
 from robust_hedging.validation.gbm_reference import GBMValidationReport, validate_gbm_reference
+from robust_hedging.validation.phase_five import PhaseFiveValidationReport, validate_phase_five
 from robust_hedging.validation.phase_one import PhaseOneValidationReport, validate_phase_one
 from robust_hedging.validation.phase_three import PhaseThreeValidationReport, validate_phase_three
 from robust_hedging.validation.phase_two import PhaseTwoValidationReport, validate_phase_two
@@ -13,11 +14,13 @@ __all__ = [
     "PhaseOneValidationReport",
     "PhaseTwoValidationReport",
     "PhaseThreeValidationReport",
+    "PhaseFiveValidationReport",
     "RegimeValidationReport",
     "validate_bates",
     "validate_gbm_reference",
     "validate_phase_one",
     "validate_phase_two",
     "validate_phase_three",
+    "validate_phase_five",
     "validate_regime_switching",
 ]

@@ -1,0 +1,17 @@
+environment_id: heston_corner
+model: heston
+parameters:
+  s0: 100.0
+  v0: 0.09
+  r: 0.0
+  q: 0.0
+  kappa: 0.6
+  theta: 0.09
+  xi: 0.95
+  rho: -0.88
+  maturity: 0.25
+notes:
+  status: disclosed_development_corner
+  final_stress_suite: false
+  feller_ratio: 0.11966759002770085
+  feller_condition_satisfied: false

@@ -1,4 +1,4 @@
-"""Phase 0 command-line entry points."""
+"""Reproducible command-line validation entry points."""
 
 import argparse
 import json
@@ -13,6 +13,7 @@ from robust_hedging.models.regime_switching import (
 )
 from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
+from robust_hedging.validation.phase_five import validate_phase_five
 from robust_hedging.validation.phase_one import validate_phase_one
 from robust_hedging.validation.phase_three import validate_phase_three
 from robust_hedging.validation.phase_two import validate_phase_two
@@ -73,6 +74,13 @@ def _parser() -> argparse.ArgumentParser:
     regime.add_argument("--paths", type=int, default=30_000)
     regime.add_argument("--steps", type=int, default=63)
     regime.add_argument("--seed", type=int, default=20260905)
+    phase_five = subparsers.add_parser(
+        "validate-minimum-variance", help="run the frozen Phase 5 development benchmark"
+    )
+    phase_five.add_argument("--training-paths", type=int, default=20_000)
+    phase_five.add_argument("--selection-paths", type=int, default=10_000)
+    phase_five.add_argument("--evaluation-paths", type=int, default=20_000)
+    phase_five.add_argument("--steps", type=int, default=63)
     return parser
 
 
@@ -202,6 +210,26 @@ def main() -> None:
         )
         print(json.dumps(regime_report.to_dict(), indent=2, sort_keys=True))
         if not regime_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-minimum-variance":
+        phase_five_report = validate_phase_five(
+            n_training_paths=args.training_paths,
+            n_selection_paths=args.selection_paths,
+            n_evaluation_paths=args.evaluation_paths,
+            n_steps=args.steps,
+            training_seed=20260906,
+            ridge_selection_seed=20260907,
+            stability_seed=20260908,
+            evaluation_seeds={
+                "nominal_heston": 20260920,
+                "heston_in_range": 20260921,
+                "heston_corner": 20260922,
+                "development_bates": 20260923,
+                "development_regime": 20260924,
+            },
+        )
+        print(json.dumps(phase_five_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_five_report.passed:
             raise SystemExit(1)
 
 

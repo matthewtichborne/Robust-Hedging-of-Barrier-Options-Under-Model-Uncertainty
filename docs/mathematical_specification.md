@@ -299,3 +299,21 @@ the current state, variance uses projected full-truncation Euler and spot uses
 For \(\xi_{R_i}=0\), exact deterministic mean reversion and integrated variance replace
 the Euler transition. The regime path is diagnostic/evaluation metadata and is not an
 observable hedge input.
+
+## Local minimum-variance hedge
+
+Let \(\phi_i\) contain an intercept, scaled current variance, and the frozen
+Black--Scholes barrier delta. On independent training paths, each date fits
+
+\[
+e^{-rT}X_T/S_0 \approx a_i^\top\phi_i
++ b_i^\top\phi_i\,\frac{\widetilde S_{i+1}-\widetilde S_i}{S_0},
+\qquad \widetilde S_i=e^{-rt_i}S_i,
+\]
+
+by ridge regression. The hedge over the next interval is
+\(h_i=b_i^\top\phi_i\), clipped to the common position bounds and set to zero when
+the option is no longer alive. Separate date coefficients supply time dependence.
+The label may use the realised terminal training liability, but evaluation features use
+only information available at the current date; fit, ridge-selection, stability, and
+evaluation paths have disjoint seeds.

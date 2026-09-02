@@ -175,3 +175,36 @@
   before transition selects each interval's parameters.
 - The final stress suite remains uncreated and uninspected; learned hedging remains
   out of scope through this phase.
+
+## 2026-09-02 — Phase 5 design freeze
+
+- Chose a per-date local-risk ridge regression of discounted terminal liability on
+  current-state features and their interaction with the next discounted spot change.
+- Used an intercept, scaled observable variance, and the already validated continuous
+  Black--Scholes barrier delta. The latter compactly represents current spot,
+  moneyness, barrier proximity, time, and alive history for the fixed contract.
+- Froze a four-value ridge grid, independent fit/selection/stability seeds, common
+  `[-2, 2]` position bounds, 63 rebalances, and 0/5-bp costs.
+- Restricted fitting and ridge selection to nominal Heston. Disclosed Bates and regime
+  environments remain model-family evaluation cases rather than training data.
+- Froze two additional Heston development environments and five disjoint evaluation
+  seeds. These are development cases, not confirmation or final stress cases.
+- Froze leakage, coefficient/prediction stability, post-knockout, common-population,
+  and nominal-control pass criteria in `docs/phase_five_validation.md` before the
+  formal run.
+
+## 2026-09-02 — Phase 5 validation result
+
+- The frozen workflow selected ridge `1e-6` using independent nominal-development
+  paths; no tolerance or candidate was changed after the formal run.
+- Independent fits passed coefficient and position stability criteria: coefficient
+  relative L2 difference `0.336996`, hedge relative RMSE `0.141640`, and correlation
+  `0.959477`.
+- All four strategies used identical evaluation paths within each environment, every
+  seed partition was disjoint, and all post-knock-out positions were exactly zero.
+- The minimum-variance hedge improved nominal zero-cost P&L standard deviation versus
+  no hedge and vanilla delta, satisfying the frozen exit criterion.
+- The complete table documents higher turnover and weak Heston-corner extrapolation;
+  those adverse results were retained without post-result tuning.
+- No neural policy, confirmation environment, research freeze, or final stress suite
+  was created or inspected.

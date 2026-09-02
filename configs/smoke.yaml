@@ -40,3 +40,11 @@ phase_four:
   steps: 63
   bates_seed: 20260904
   regime_seed: 20260905
+phase_five:
+  training_paths: 20000
+  selection_paths: 10000
+  evaluation_paths: 20000
+  steps: 63
+  training_seed: 20260906
+  selection_seed: 20260907
+  stability_seed: 20260908
