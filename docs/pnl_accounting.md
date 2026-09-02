@@ -104,3 +104,12 @@ The tests cover:
 - long/short symmetry before costs;
 - no-hedge positions and zero turnover;
 - direct reconciliation of the recursive and collapsed identities.
+
+## Barrier knock-out extension
+
+For a barrier strategy, the target hedge is forced to zero at the first monitored
+knock-out date. The existing recursion treats that target change as an ordinary trade,
+so the entire previous holding is liquidated at the observed hit-date spot and incurs
+the configured proportional cost. All later targets remain zero. If knock-out is first
+observed at maturity, the usual terminal liquidation is still charged and the option
+payoff is zero.

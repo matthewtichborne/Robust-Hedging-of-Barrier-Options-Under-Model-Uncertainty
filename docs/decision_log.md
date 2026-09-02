@@ -72,3 +72,32 @@
   frozen 0/1/5/10-bp cost grid.
 - Exact outputs are recorded in `docs/phase_one_validation.md`; no barrier, Heston,
   Bates, regime, neural, confirmation, or final-suite work was performed.
+
+## 2026-09-02 — Phase 2 design freeze
+
+- Adopted discrete monitoring at every path date, including initial and final dates,
+  with equality at the barrier causing immediate knock-out and no revival.
+- Selected the continuous-monitoring Black--Scholes up-and-out closed form and analytic
+  spot delta as the classical benchmark, explicitly retaining its mismatch to the
+  discrete contract.
+- Added an independent absorbing-transition-density quadrature price oracle rather
+  than validating the formula against itself.
+- Coupled five monitoring grids through one 252-step Brownian driver and froze the
+  seed, path count, cost rates, and pass conditions in `docs/phase_two_validation.md`
+  before producing Phase 2 results.
+- Kept Brownian-bridge correction out of scope, as required until the discrete project
+  is complete.
+
+## 2026-09-02 — Phase 2 validation result
+
+- All 48 accounting, unit, analytic, and numerical tests passed.
+- The continuous barrier price agreed with independent killed-density quadrature to
+  `8.88e-15`; analytic delta agreed with central differencing to `1.04e-09`.
+- Discrete price decreased and knock-out frequency increased monotonically over the
+  nested 7/21/63/126/252 monitoring grids.
+- The 63-step zero-cost barrier hedge reduced P&L standard deviation from 4.544491 for
+  no hedge to 1.358921. This is a GBM control result, not a robustness result.
+- Post-knock-out targets were exactly zero; deterministic tests verified immediate and
+  final-date liquidation costs.
+- Full outputs are recorded in `docs/phase_two_validation.md`. No Phase 3 generator or
+  final stress-suite artifact was created or inspected.

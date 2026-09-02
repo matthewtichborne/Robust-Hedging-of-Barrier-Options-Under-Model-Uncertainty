@@ -3,9 +3,11 @@
 import argparse
 import json
 
+from robust_hedging.derivatives.contracts import UpAndOutCall
 from robust_hedging.models.gbm import GBMParameters
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_one import validate_phase_one
+from robust_hedging.validation.phase_two import validate_phase_two
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -34,6 +36,18 @@ def _parser() -> argparse.ArgumentParser:
     phase_one.add_argument("--max-steps", type=int, default=126)
     phase_one.add_argument("--seed", type=int, default=20260828)
     phase_one.add_argument("--maximum-standard-errors", type=float, default=4.0)
+    phase_two = subparsers.add_parser(
+        "validate-phase-two", help="run the frozen Phase 2 barrier validation laboratory"
+    )
+    phase_two.add_argument("--s0", type=float, default=100.0)
+    phase_two.add_argument("--strike", type=float, default=100.0)
+    phase_two.add_argument("--barrier", type=float, default=120.0)
+    phase_two.add_argument("--maturity", type=float, default=0.25)
+    phase_two.add_argument("--rate", type=float, default=0.0)
+    phase_two.add_argument("--sigma", type=float, default=0.2)
+    phase_two.add_argument("--paths", type=int, default=30_000)
+    phase_two.add_argument("--max-steps", type=int, default=252)
+    phase_two.add_argument("--seed", type=int, default=20260902)
     return parser
 
 
@@ -75,6 +89,28 @@ def main() -> None:
         )
         print(json.dumps(phase_one_report.to_dict(), indent=2, sort_keys=True))
         if not phase_one_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-phase-two":
+        maturity = args.maturity
+        phase_two_report = validate_phase_two(
+            GBMParameters(
+                s0=args.s0,
+                r=args.rate,
+                q=0.0,
+                sigma=args.sigma,
+                maturity=maturity,
+            ),
+            UpAndOutCall(
+                strike=args.strike,
+                barrier=args.barrier,
+                maturity=maturity,
+            ),
+            n_paths=args.paths,
+            max_steps=args.max_steps,
+            seed=args.seed,
+        )
+        print(json.dumps(phase_two_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_two_report.passed:
             raise SystemExit(1)
 
 

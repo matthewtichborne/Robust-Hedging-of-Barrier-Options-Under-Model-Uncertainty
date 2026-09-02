@@ -22,3 +22,10 @@ phase_one:
   step_grid: [1, 7, 21, 63, 126]
   cost_steps: 63
   cost_rates: [0.0, 0.0001, 0.0005, 0.001]
+phase_two:
+  paths: 30000
+  max_steps: 252
+  seed: 20260902
+  monitoring_grids: [7, 21, 63, 126, 252]
+  hedge_steps: 63
+  cost_rates: [0.0, 0.0005]

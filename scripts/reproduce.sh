@@ -18,3 +18,7 @@ cd "$project_dir"
   --max-steps 126 \
   --seed 20260828 \
   --maximum-standard-errors 4
+.venv/bin/robust-hedging validate-phase-two \
+  --paths 30000 \
+  --max-steps 252 \
+  --seed 20260902

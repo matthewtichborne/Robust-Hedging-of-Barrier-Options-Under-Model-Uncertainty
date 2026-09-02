@@ -20,3 +20,4 @@ jobs:
       - run: python -m mypy src
       - run: robust-hedging validate-gbm --paths 100000 --steps 21 --seed 20260827
       - run: robust-hedging validate-phase-one --paths 30000 --max-steps 126 --seed 20260828
+      - run: robust-hedging validate-phase-two --paths 30000 --max-steps 252 --seed 20260902

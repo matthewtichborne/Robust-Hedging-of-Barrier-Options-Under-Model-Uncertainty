@@ -107,3 +107,63 @@ The analytic Black--Scholes call price is the initial premium. The positions are
 unchanged into the Phase 0 self-financing ledger, including initial trade and terminal
 liquidation. The validated experiment uses `q = 0` because dividend cash flows are not
 part of the Phase 0 ledger.
+
+## Discrete up-and-out call
+
+For monitoring dates \(t_0,\ldots,t_N\), define
+
+\[
+A_i=\prod_{j=0}^{i}\mathbf{1}\{S_{t_j}<H\}.
+\]
+
+Equality therefore knocks out, and \(A_i=0\) implies \(A_j=0\) for every later date.
+The zero-rebate terminal payoff is
+
+\[
+X_T=(S_T-K)^+A_N.
+\]
+
+The implemented Phase 2 contract requires \(H>K\), the economically relevant branch
+for the initial study.
+
+## Continuous Black--Scholes up-and-out reference
+
+The classical benchmark is continuously monitored and is therefore intentionally
+mismatched to the discrete payoff. Let
+
+\[
+\mu=\frac{r-q-\sigma^2/2}{\sigma^2},\qquad v=\sigma\sqrt{\tau},
+\]
+
+\[
+x_1=\frac{\log(S/K)}{v}+(1+\mu)v,\quad
+x_2=\frac{\log(S/H)}{v}+(1+\mu)v,
+\]
+
+\[
+y_1=\frac{\log(H^2/(SK))}{v}+(1+\mu)v,\quad
+y_2=\frac{\log(H/S)}{v}+(1+\mu)v.
+\]
+
+For \(S<H\) and \(H>K\), the continuous zero-rebate price is
+
+\[
+\begin{aligned}
+C_{UO}={}&Se^{-q\tau}\left[\Phi(x_1)-\Phi(x_2)
+-\left(\frac{H}{S}\right)^{2(\mu+1)}
+(\Phi(y_1)-\Phi(y_2))\right]\\
+&-Ke^{-r\tau}\left[\Phi(x_1-v)-\Phi(x_2-v)
+-\left(\frac{H}{S}\right)^{2\mu}
+(\Phi(y_1-v)-\Phi(y_2-v))\right].
+\end{aligned}
+\]
+
+Price and delta are zero once \(S\ge H\). The implementation differentiates this
+formula analytically with respect to spot. Tests compare that delta with a central
+finite difference and compare the price with an independent absorbing-density
+quadrature.
+
+For the quadrature oracle, log spot is a Brownian motion with drift
+\(m=r-q-\sigma^2/2\) killed at \(\log H\). Its transition density is the unrestricted
+Gaussian density minus the drift-weighted image density. The discounted payoff is
+integrated over \([\log K,\log H]\).
