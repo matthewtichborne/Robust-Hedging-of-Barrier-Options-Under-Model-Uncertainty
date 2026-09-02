@@ -5,6 +5,7 @@ import json
 
 from robust_hedging.models.gbm import GBMParameters
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
+from robust_hedging.validation.phase_one import validate_phase_one
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -21,6 +22,18 @@ def _parser() -> argparse.ArgumentParser:
     validate.add_argument("--steps", type=int, default=21)
     validate.add_argument("--seed", type=int, default=20260827)
     validate.add_argument("--maximum-standard-errors", type=float, default=4.0)
+    phase_one = subparsers.add_parser(
+        "validate-phase-one", help="run the frozen Phase 1 validation laboratory"
+    )
+    phase_one.add_argument("--s0", type=float, default=100.0)
+    phase_one.add_argument("--strike", type=float, default=100.0)
+    phase_one.add_argument("--maturity", type=float, default=0.25)
+    phase_one.add_argument("--rate", type=float, default=0.0)
+    phase_one.add_argument("--sigma", type=float, default=0.2)
+    phase_one.add_argument("--paths", type=int, default=30_000)
+    phase_one.add_argument("--max-steps", type=int, default=126)
+    phase_one.add_argument("--seed", type=int, default=20260828)
+    phase_one.add_argument("--maximum-standard-errors", type=float, default=4.0)
     return parser
 
 
@@ -28,7 +41,7 @@ def main() -> None:
     """Execute a command and return a non-zero status on failed validation."""
     args = _parser().parse_args()
     if args.command == "validate-gbm":
-        report = validate_gbm_reference(
+        gbm_report = validate_gbm_reference(
             GBMParameters(
                 s0=args.s0,
                 r=args.rate,
@@ -42,8 +55,26 @@ def main() -> None:
             seed=args.seed,
             maximum_standard_errors=args.maximum_standard_errors,
         )
-        print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
-        if not report.passed:
+        print(json.dumps(gbm_report.to_dict(), indent=2, sort_keys=True))
+        if not gbm_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-phase-one":
+        phase_one_report = validate_phase_one(
+            GBMParameters(
+                s0=args.s0,
+                r=args.rate,
+                q=0.0,
+                sigma=args.sigma,
+                maturity=args.maturity,
+            ),
+            strike=args.strike,
+            n_paths=args.paths,
+            max_steps=args.max_steps,
+            seed=args.seed,
+            maximum_standard_errors=args.maximum_standard_errors,
+        )
+        print(json.dumps(phase_one_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_one_report.passed:
             raise SystemExit(1)
 
 

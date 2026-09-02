@@ -4,19 +4,24 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 0 complete
+## Current status: Phase 1 complete
 
-The repository currently contains only the research/accounting foundation:
+The repository currently contains the research/accounting foundation and the complete
+GBM/Black--Scholes validation laboratory:
 
 - the frozen research question and Phase 0 scope;
 - an exact-lognormal NumPy GBM simulator with injectable random drivers;
 - a European call payoff and minimal scalar Black--Scholes price oracle;
 - a no-hedge benchmark;
+- vectorised analytic Black--Scholes Greeks;
+- Monte Carlo price estimates with confidence intervals;
+- a self-financing vanilla-call delta hedge;
+- nested common-random-number convergence and transaction-cost experiments;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-Heston, Bates, regime switching, barrier logic, delta hedging, and neural policies are
+Heston, Bates, regime switching, barrier logic, and neural policies are
 intentionally not implemented. The final stress suite has not been created or inspected.
 
 ## Set up
@@ -38,6 +43,7 @@ make test
 make lint
 make typecheck
 make validate-gbm
+make validate-phase-one
 ```
 
 Or run the complete CPU-only check:
@@ -59,6 +65,8 @@ same values explicitly so Phase 0 does not yet need a configuration framework.
   convention and maps each equation to the code.
 - [`docs/simulator_validation.md`](docs/simulator_validation.md) records numerical
   checks and tolerances.
+- [`docs/phase_one_validation.md`](docs/phase_one_validation.md) freezes and reports the
+  Black--Scholes control laboratory.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

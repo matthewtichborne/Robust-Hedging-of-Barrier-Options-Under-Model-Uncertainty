@@ -45,3 +45,30 @@
 - The seeded 100,000-path GBM/vanilla experiment passed its frozen mean, variance,
   and price tolerances. Exact observed values are recorded in
   `docs/simulator_validation.md`.
+
+## 2026-08-27 — Phase 1 design freeze
+
+- Chose analytic vectorised Black--Scholes Greeks with SciPy's stable normal CDF and an
+  independent scalar price path retained for regression checks.
+- Defined vega and rho per unit parameter and theta as the calendar-time derivative.
+- Used asymptotic two-sided normal confidence intervals with sample standard errors for
+  transparent Monte Carlo pricing.
+- Coupled all hedge grids by aggregating one 126-step Brownian driver, ensuring paired
+  pathwise comparisons and effectively identical terminal spots.
+- Froze grids, seed, costs, and pass criteria in `docs/phase_one_validation.md` before
+  running the Phase 1 result command.
+- Restricted the self-financing validation to `q = 0` rather than silently omitting
+  dividend cash flows.
+
+## 2026-09-02 — Phase 1 validation result
+
+- The locked workflow passed all unit, accounting, analytic, and numerical checks.
+- Analytic delta, gamma, vega, theta, and rho matched fixed reference values and
+  central finite differences.
+- The frozen Monte Carlo interval covered the analytic call value, and the discounted
+  spot satisfied the martingale tolerance.
+- Zero-cost delta-hedge dispersion decreased strictly over all five rebalance grids.
+- Transaction costs increased and mean seller P&L decreased monotonically over the
+  frozen 0/1/5/10-bp cost grid.
+- Exact outputs are recorded in `docs/phase_one_validation.md`; no barrier, Heston,
+  Bates, regime, neural, confirmation, or final-suite work was performed.
