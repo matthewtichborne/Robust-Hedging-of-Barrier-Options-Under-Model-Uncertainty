@@ -8,15 +8,12 @@
 A reproducible simulation study of whether Heston-parameter randomisation reduces
 worst-case barrier-option hedging risk under held-out model misspecification.
 
-The answer is qualified but useful: the selected robust neural hedge reduced the
+The selected robust neural hedge reduced the
 worst-environment 95% CVaR from **12.7271 to 10.5461** versus the same-capacity
 nominal neural hedge, an absolute reduction of **2.1810 (17.1%)**. Mean-environment
 CVaR increased from **7.2909 to 7.4732 (2.5%)**. The benefit was concentrated in
 severe unseen Bates jump stresses; robust improved 7 of 24 environments and worsened
 17. This supports a narrow worst-case result, not uniform dominance.
-
-The study is complete at Phase 13. Phase 12 extensions were intentionally omitted so
-they cannot blur the frozen core result.
 
 ## Primary final result
 
