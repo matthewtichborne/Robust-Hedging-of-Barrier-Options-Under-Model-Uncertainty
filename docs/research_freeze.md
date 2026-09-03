@@ -92,10 +92,12 @@ hedge, trade count, and results by barrier proximity and knockout outcome.
 The final experiment uses 20,000 paths per environment/frequency and three independent
 path seeds. Strategy differences use identical paths and paired percentile bootstrap
 confidence intervals with 2,000 resamples at 95% confidence. Worst-environment
-intervals resample within every environment and propagate the maximum. Differences
-are two-sided. Absolute and percentage differences are shown; Holm correction applies
-if secondary p-values are reported. Economic magnitude is discussed separately from
-statistical significance.
+intervals use the three independent path-seed populations as paired clusters, resample
+within every environment, and propagate the maximum. This deliberately reflects
+between-seed uncertainty but yields coarse intervals with only three clusters and is
+reported as a limitation. Differences are two-sided. Absolute and percentage
+differences are shown; Holm correction applies if secondary p-values are reported.
+Economic magnitude is discussed separately from statistical significance.
 
 ## Leakage, provenance, and access control
 

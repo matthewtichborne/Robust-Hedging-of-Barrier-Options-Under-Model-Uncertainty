@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 from robust_hedging.derivatives.contracts import UpAndOutCall
+from robust_hedging.evaluation.final_evaluation import run_frozen_final_evaluation
 from robust_hedging.evaluation.final_manifest import write_frozen_final_manifest
+from robust_hedging.evaluation.final_preparation import prepare_final_strategy_artifacts
 from robust_hedging.models.bates import BatesParameters
 from robust_hedging.models.gbm import GBMParameters
 from robust_hedging.models.heston import HestonParameters
@@ -114,6 +116,13 @@ def _parser() -> argparse.ArgumentParser:
         "generate-final-manifest", help="generate the frozen Phase 10 manifest without paths"
     )
     phase_ten.add_argument("--acknowledge-research-freeze", action="store_true")
+    subparsers.add_parser(
+        "prepare-final-strategies", help="prepare frozen strategies without final access"
+    )
+    phase_eleven = subparsers.add_parser(
+        "run-final-evaluation", help="perform the one-time frozen Phase 11 evaluation"
+    )
+    phase_eleven.add_argument("--unlock-final-suite", action="store_true")
     return parser
 
 
@@ -363,6 +372,13 @@ def main() -> None:
                 sort_keys=True,
             )
         )
+    elif args.command == "prepare-final-strategies":
+        print(json.dumps(prepare_final_strategy_artifacts(Path.cwd()), indent=2, sort_keys=True))
+    elif args.command == "run-final-evaluation":
+        if not args.unlock_final_suite:
+            raise SystemExit("final evaluation requires --unlock-final-suite")
+        results = run_frozen_final_evaluation(Path.cwd())
+        print(json.dumps(results["headline"], indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

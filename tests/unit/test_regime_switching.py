@@ -71,3 +71,27 @@ def test_regime_driver_uniforms_must_be_unit_interval() -> None:
     )
     with pytest.raises(ValueError, match=r"\[0, 1\)"):
         simulate_regime_switching(parameters(), n_paths=1, n_steps=1, drivers=drivers)
+
+
+def test_time_dependent_matrix_can_force_a_late_transition() -> None:
+    active = RegimeSwitchingParameters(
+        **{
+            **parameters().__dict__,
+            "transition_matrix": ((1.0, 0.0), (0.0, 1.0)),
+            "initial_high_probability": 0.0,
+        }
+    )
+    drivers = RegimeDrivers(
+        initial_uniform=np.array([0.5]),
+        variance_normal=np.zeros((1, 4)),
+        spot_independent_normal=np.zeros((1, 4)),
+        transition_uniform=np.full((1, 4), 0.5),
+    )
+    matrices = np.repeat(np.eye(2)[None, :, :], 4, axis=0)
+    matrices[2] = np.array(((0.0, 1.0), (0.0, 1.0)))
+
+    paths = simulate_regime_switching(
+        active, n_paths=1, n_steps=4, drivers=drivers, transition_matrices=matrices
+    )
+
+    np.testing.assert_array_equal(paths.regime[0], np.array([0, 0, 0, 1, 1]))

@@ -349,3 +349,17 @@
   audit files prevent regeneration.
 - Simulated no stochastic path and evaluated no strategy. Final results remain wholly
   unseen until Phase 11.
+
+## 2026-09-03 — Phase 11 implementation freeze before final access
+
+- Implemented frequency-consistent continuous-time regime transitions and the frozen
+  explicit late-transition rule, validated on alternate-seed fixtures.
+- Operationalized the required total-seller-loss secondary analysis with independent
+  200,000-path nominal-Heston premiums; the primary remains centred hedge-only loss.
+- Fixed the Phase 5 ridge alpha at `1e-6` and fit it separately for the six frozen
+  barrier/frequency combinations without further selection.
+- Froze aggregation across three independent path-seed clusters and 2,000 paired
+  cluster-bootstrap resamples. This captures between-seed variability but its coarse
+  three-cluster resolution must be disclosed.
+- The complete 144-row-per-environment schema passed on an alternate-seed fixture.
+  No committed final manifest was loaded and no final path was simulated.

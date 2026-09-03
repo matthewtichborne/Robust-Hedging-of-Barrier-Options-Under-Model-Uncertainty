@@ -97,6 +97,7 @@ def simulate_regime_switching(
     n_steps: int,
     seed: int | None = None,
     drivers: RegimeDrivers | None = None,
+    transition_matrices: npt.ArrayLike | None = None,
 ) -> RegimeSwitchingPaths:
     """Simulate state-dependent projected Euler dynamics and Markov transitions.
 
@@ -150,6 +151,17 @@ def simulate_regime_switching(
     regime[:, 0] = (active.initial_uniform < parameters.initial_high_probability).astype(np.int8)
     variance[:, 0] = np.where(regime[:, 0] == 1, parameters.high.v0, parameters.low.v0)
     matrix = np.asarray(parameters.transition_matrix, dtype=np.float64)
+    matrices = None
+    if transition_matrices is not None:
+        matrices = np.asarray(transition_matrices, dtype=np.float64)
+        if matrices.shape != (n_steps, 2, 2) or not np.isfinite(matrices).all():
+            raise ValueError(f"transition_matrices must be finite with shape {(n_steps, 2, 2)}")
+        if (
+            (matrices < 0.0).any()
+            or (matrices > 1.0).any()
+            or not np.allclose(matrices.sum(axis=2), 1.0, rtol=0.0, atol=1e-12)
+        ):
+            raise ValueError("each time-dependent transition matrix must be stochastic")
 
     for step in range(n_steps):
         high = regime[:, step] == 1
@@ -197,7 +209,8 @@ def simulate_regime_switching(
         )
         variance[:, step + 1] = next_variance
         spot[:, step + 1] = spot[:, step] * np.exp(log_increment)
-        probability_high = matrix[regime[:, step], 1]
+        active_matrix = matrix if matrices is None else matrices[step]
+        probability_high = active_matrix[regime[:, step], 1]
         regime[:, step + 1] = (active.transition_uniform[:, step] < probability_high).astype(
             np.int8
         )

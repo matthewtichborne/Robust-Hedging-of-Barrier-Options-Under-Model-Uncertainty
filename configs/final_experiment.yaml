@@ -63,6 +63,16 @@ nominal_policy:
   model_seed: 20261611
   path_seed: 20261601
   checkpoint_rule: fixed_no_confirmation_selection
+nominal_premium:
+  convention: independent_nominal_heston_monte_carlo
+  paths: 200000
+  seeds_by_frequency: {21: 20261621, 63: 20261622}
+minimum_variance_policy:
+  ridge_alpha: 1.0e-6
+  training_paths: 20000
+  training_seed: 20260906
+  fit_separately_by_barrier_and_frequency: true
+  selection_reused_from_phase_five: true
 robust_policy:
   candidate_config: configs/confirmation.yaml
   checkpoint_rule: minimum_worst_confirmation_cvar_then_mean_then_id
@@ -115,6 +125,7 @@ evaluation:
     - knockout_conditionals
 inference:
   interval: paired_percentile_bootstrap
+  bootstrap_unit: independent_path_seed_cluster
   confidence_level: 0.95
   bootstrap_resamples: 2000
   alternatives: two_sided
