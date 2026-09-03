@@ -48,3 +48,9 @@ phase_five:
   training_seed: 20260906
   selection_seed: 20260907
   stability_seed: 20260908
+phase_six:
+  training_paths: 2048
+  evaluation_paths: 5000
+  steps: 21
+  updates: 120
+  policy_seeds: [20261011, 20261012, 20261013]

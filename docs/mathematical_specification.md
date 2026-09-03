@@ -317,3 +317,30 @@ the option is no longer alive. Separate date coefficients supply time dependence
 The label may use the realised terminal training liability, but evaluation features use
 only information available at the current date; fit, ridge-selection, stability, and
 evaluation paths have disjoint seeds.
+
+## Nominal neural hedge
+
+At each date a shared feed-forward policy receives only current normalised state and
+the previous hedge. Its target is bounded as
+
+\[
+h_i=h_{\max}\tanh(f_\omega(x_i)),
+\]
+
+then multiplied by the alive indicator. On zero-rate paths the centred seller loss is
+
+\[
+L=X_T-\mathbb E_{\mathrm{batch}}[X_T]
+-\sum_i h_i(S_{i+1}-S_i)
++c\sum_{i=0}^{N}S_i|h_i-h_{i-1}|,
+\]
+
+with \(h_{-1}=h_N=0\), so establishment, rebalancing, and liquidation are included.
+The training objective is the Rockafellar--Uryasev form
+
+\[
+\eta+\frac{1}{1-\alpha}\mathbb E[(L-\eta)^+],\qquad \alpha=0.95,
+\]
+
+with `eta` trained jointly. Full-batch reporting evaluates the exact empirical minimum
+at the empirical quantile.

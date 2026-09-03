@@ -39,3 +39,8 @@ cd "$project_dir"
   --selection-paths 10000 \
   --evaluation-paths 20000 \
   --steps 63
+.venv/bin/robust-hedging validate-nominal-neural \
+  --training-paths 2048 \
+  --evaluation-paths 5000 \
+  --steps 21 \
+  --updates 120

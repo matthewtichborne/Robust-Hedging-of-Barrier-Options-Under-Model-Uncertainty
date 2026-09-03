@@ -208,3 +208,41 @@
   those adverse results were retained without post-result tuning.
 - No neural policy, confirmation environment, research freeze, or final stress suite
   was created or inspected.
+
+## 2026-09-03 — Phase 6 design freeze
+
+- Selected a shared direct 2x32 SiLU policy with eight analytically scaled causal
+  inputs, observable variance, a `[-2, 2]` output bound, and exact post-knock-out zero.
+- Implemented direct differentiable self-financing hedge loss, including initial,
+  rebalance, and liquidation costs, rather than introducing an RL algorithm.
+- Selected the Rockafellar--Uryasev 95% CVaR objective with jointly optimised `eta` and
+  centred hedge-only liability.
+- Froze three independent training/model seeds, equal training budgets, a small-batch
+  overfit diagnostic, common-path disclosed evaluation, and all acceptance checks in
+  `docs/phase_six_validation.md` before formal training.
+- Added PyTorch as a pinned runtime dependency. No confirmation or final artifact was
+  created or inspected.
+
+## 2026-09-03 — Phase 6 initial-run defect
+
+- The first formal command failed the frozen overfit and across-seed stability checks.
+  Inspection showed that the reported full-batch objective used the slowly moving
+  minibatch-trained `eta`, rather than evaluating the mathematical minimum over `eta`.
+- Corrected reporting to evaluate CVaR at the full-batch empirical quantile while
+  retaining joint `eta` optimisation during gradient updates.
+- Zero-initialised the final policy layer so all seeds begin at the same zero-hedge
+  function; hidden weights and all training randomness remain seed-specific. This
+  removes accidental initial-output dispersion without changing architecture, budget,
+  data, objective, or any frozen acceptance threshold.
+
+## 2026-09-03 — Phase 6 validation result
+
+- The corrected unchanged-budget run passed all frozen convergence, small-batch,
+  across-seed, position-bound, and post-knock-out checks.
+- Three independent nominal policies achieved development CVaRs of `4.9882`, `5.7662`,
+  and `4.8341` on the common nominal paths.
+- The neural mean did not beat vanilla delta on nominal CVaR, while using about half
+  its turnover. On disclosed Bates paths the neural mean CVaR was lower than both
+  classical deltas. These mixed development results were retained without selection.
+- Checkpoint round trips reproduce policy outputs exactly. No confirmation or final
+  path, metric, or environment was accessed.

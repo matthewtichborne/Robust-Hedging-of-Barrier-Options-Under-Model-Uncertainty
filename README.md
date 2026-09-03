@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 5 complete
+## Current status: Phase 6 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -30,13 +30,15 @@ GBM/Black--Scholes validation laboratory:
   diagnostics;
 - a transparent per-date ridge minimum-variance barrier hedge with strict fit,
   selection, stability, and evaluation seed separation;
+- a bounded shared feed-forward nominal hedge trained directly on differentiable
+  self-financing 95% CVaR, with deterministic checkpoints and multi-seed validation;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-Neural policies are intentionally not implemented. The disclosed Phase 4 and Phase 5
-environments are development fixtures, not final stress environments. The final stress
-suite has not been created or inspected.
+Robust neural training is intentionally not implemented yet. All disclosed environments
+are development fixtures, not final stress environments. The final stress suite has
+not been created or inspected.
 
 ## Set up
 
@@ -50,7 +52,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce through Phase 5
+## Reproduce through Phase 6
 
 ```bash
 make test
@@ -63,6 +65,7 @@ make validate-heston
 make validate-bates
 make validate-regime
 make validate-minimum-variance
+make validate-nominal-neural
 ```
 
 Or run the complete CPU-only check:
@@ -97,6 +100,9 @@ of scope for these incremental phases.
 - [`docs/phase_five_validation.md`](docs/phase_five_validation.md) freezes and reports
   ridge selection, leakage controls, coefficient stability, and the complete disclosed
   development benchmark table.
+- [`docs/phase_six_validation.md`](docs/phase_six_validation.md) freezes and reports the
+  causal neural state, CVaR training diagnostics, checkpoint tests, and multi-seed
+  development comparison.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

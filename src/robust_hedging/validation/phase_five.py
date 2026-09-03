@@ -9,6 +9,10 @@ import numpy as np
 from robust_hedging.derivatives.barrier import up_and_out_call_payoff
 from robust_hedging.derivatives.contracts import UpAndOutCall
 from robust_hedging.derivatives.monitoring import barrier_alive
+from robust_hedging.evaluation.environments import (
+    DEVELOPMENT_ENVIRONMENT_IDS,
+    development_environment_paths,
+)
 from robust_hedging.hedging.accounting import self_financing_pnl
 from robust_hedging.hedging.barrier_delta import barrier_call_delta_positions
 from robust_hedging.hedging.minimum_variance import (
@@ -18,14 +22,7 @@ from robust_hedging.hedging.minimum_variance import (
 )
 from robust_hedging.hedging.no_hedge import no_hedge_positions
 from robust_hedging.hedging.vanilla_delta import vanilla_call_delta_positions
-from robust_hedging.models.bates import BatesParameters, simulate_bates
-from robust_hedging.models.heston import HestonParameters, HestonPaths
-from robust_hedging.models.heston_qe import simulate_heston_qe
-from robust_hedging.models.regime_switching import (
-    RegimeStateParameters,
-    RegimeSwitchingParameters,
-    simulate_regime_switching,
-)
+from robust_hedging.models.heston import HestonPaths
 
 
 @dataclass(frozen=True)
@@ -90,49 +87,6 @@ def empirical_cvar(loss: np.ndarray, confidence_level: float = 0.95) -> float:
     return float(np.mean(np.partition(values, values.size - tail_count)[-tail_count:]))
 
 
-def _nominal_heston() -> HestonParameters:
-    return HestonParameters(100.0, 0.04, 0.0, 0.0, 2.0, 0.04, 0.5, -0.7, 0.25)
-
-
-def _simulate_environment(
-    environment_id: str, *, n_paths: int, n_steps: int, seed: int
-) -> HestonPaths:
-    if environment_id == "nominal_heston":
-        return simulate_heston_qe(_nominal_heston(), n_paths=n_paths, n_steps=n_steps, seed=seed)
-    if environment_id == "heston_in_range":
-        heston_parameters = HestonParameters(100.0, 0.0256, 0.0, 0.0, 3.5, 0.0484, 0.35, -0.4, 0.25)
-        return simulate_heston_qe(heston_parameters, n_paths=n_paths, n_steps=n_steps, seed=seed)
-    if environment_id == "heston_corner":
-        heston_parameters = HestonParameters(100.0, 0.09, 0.0, 0.0, 0.6, 0.09, 0.95, -0.88, 0.25)
-        return simulate_heston_qe(heston_parameters, n_paths=n_paths, n_steps=n_steps, seed=seed)
-    if environment_id == "development_bates":
-        bates_parameters = BatesParameters(_nominal_heston(), 1.0, -0.08, 0.12)
-        bates_paths = simulate_bates(bates_parameters, n_paths=n_paths, n_steps=n_steps, seed=seed)
-        return HestonPaths(
-            times=bates_paths.times, spot=bates_paths.spot, variance=bates_paths.variance
-        )
-    if environment_id == "development_regime":
-        regime_parameters = RegimeSwitchingParameters(
-            s0=100.0,
-            r=0.0,
-            q=0.0,
-            maturity=0.25,
-            low=RegimeStateParameters(0.0225, 3.0, 0.0225, 0.3, -0.5),
-            high=RegimeStateParameters(0.09, 1.5, 0.09, 0.8, -0.8),
-            transition_matrix=((0.98, 0.02), (0.05, 0.95)),
-            initial_high_probability=0.2,
-        )
-        regime_paths = simulate_regime_switching(
-            regime_parameters, n_paths=n_paths, n_steps=n_steps, seed=seed
-        )
-        return HestonPaths(
-            times=regime_paths.times,
-            spot=regime_paths.spot,
-            variance=regime_paths.variance,
-        )
-    raise ValueError(f"unknown disclosed environment: {environment_id}")
-
-
 def _fit(
     paths: HestonPaths,
     contract: UpAndOutCall,
@@ -189,13 +143,7 @@ def validate_phase_five(
     """Run the frozen fit/select/evaluate workflow with strict seed separation."""
     if min(n_training_paths, n_selection_paths, n_evaluation_paths) < 2 or n_steps <= 0:
         raise ValueError("path counts must be at least two and n_steps positive")
-    environment_ids = (
-        "nominal_heston",
-        "heston_in_range",
-        "heston_corner",
-        "development_bates",
-        "development_regime",
-    )
+    environment_ids = DEVELOPMENT_ENVIRONMENT_IDS
     if set(evaluation_seeds) != set(environment_ids):
         raise ValueError("evaluation_seeds must identify every disclosed environment exactly")
     if not ridge_candidates or any(alpha <= 0.0 for alpha in ridge_candidates):
@@ -211,10 +159,10 @@ def validate_phase_five(
     ]
     seed_sets_are_disjoint = len(set(all_seed_values)) == len(all_seed_values)
     contract = UpAndOutCall(strike=100.0, barrier=120.0, maturity=0.25)
-    training = _simulate_environment(
+    training = development_environment_paths(
         "nominal_heston", n_paths=n_training_paths, n_steps=n_steps, seed=training_seed
     )
-    selection = _simulate_environment(
+    selection = development_environment_paths(
         "nominal_heston",
         n_paths=n_selection_paths,
         n_steps=n_steps,
@@ -237,7 +185,7 @@ def validate_phase_five(
     hedge, _ = min(candidates, key=lambda item: item[1].pnl_standard_deviation)
     ridge_results = tuple(item[1] for item in candidates)
 
-    stability_training = _simulate_environment(
+    stability_training = development_environment_paths(
         "nominal_heston", n_paths=n_training_paths, n_steps=n_steps, seed=stability_seed
     )
     stability_hedge = _fit(stability_training, contract, hedge.ridge_alpha)
@@ -270,7 +218,7 @@ def validate_phase_five(
     common_evaluation_population = True
     for environment_id in environment_ids:
         seed = evaluation_seeds[environment_id]
-        paths = _simulate_environment(
+        paths = development_environment_paths(
             environment_id, n_paths=n_evaluation_paths, n_steps=n_steps, seed=seed
         )
         payoff = up_and_out_call_payoff(paths.spot, contract)

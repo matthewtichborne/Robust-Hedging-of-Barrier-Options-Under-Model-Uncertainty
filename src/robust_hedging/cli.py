@@ -15,6 +15,7 @@ from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_five import validate_phase_five
 from robust_hedging.validation.phase_one import validate_phase_one
+from robust_hedging.validation.phase_six import validate_phase_six
 from robust_hedging.validation.phase_three import validate_phase_three
 from robust_hedging.validation.phase_two import validate_phase_two
 from robust_hedging.validation.regime import validate_regime_switching
@@ -81,6 +82,13 @@ def _parser() -> argparse.ArgumentParser:
     phase_five.add_argument("--selection-paths", type=int, default=10_000)
     phase_five.add_argument("--evaluation-paths", type=int, default=20_000)
     phase_five.add_argument("--steps", type=int, default=63)
+    phase_six = subparsers.add_parser(
+        "validate-nominal-neural", help="run the frozen Phase 6 nominal neural smoke"
+    )
+    phase_six.add_argument("--training-paths", type=int, default=2048)
+    phase_six.add_argument("--evaluation-paths", type=int, default=5000)
+    phase_six.add_argument("--steps", type=int, default=21)
+    phase_six.add_argument("--updates", type=int, default=120)
     return parser
 
 
@@ -230,6 +238,29 @@ def main() -> None:
         )
         print(json.dumps(phase_five_report.to_dict(), indent=2, sort_keys=True))
         if not phase_five_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-nominal-neural":
+        phase_six_report = validate_phase_six(
+            n_steps=args.steps,
+            n_training_paths=args.training_paths,
+            n_evaluation_paths=args.evaluation_paths,
+            updates=args.updates,
+            batch_size=512,
+            learning_rate=0.002,
+            cost_rate=0.0005,
+            policy_seeds=(20261011, 20261012, 20261013),
+            training_path_seeds=(20261001, 20261002, 20261003),
+            evaluation_seeds={
+                "nominal_heston": 20261020,
+                "heston_in_range": 20261021,
+                "heston_corner": 20261022,
+                "development_bates": 20261023,
+                "development_regime": 20261024,
+            },
+            overfit_seed=20261030,
+        )
+        print(json.dumps(phase_six_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_six_report.passed:
             raise SystemExit(1)
 
 
