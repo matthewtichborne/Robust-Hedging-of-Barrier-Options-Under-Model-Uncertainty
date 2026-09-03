@@ -214,9 +214,7 @@ def evaluate_final_manifest(
                             metric_names = tuple(values[0])
                         aggregated: dict[str, float | None] = {}
                         for name in metric_names:
-                            active = [
-                                value for item in values if (value := item[name]) is not None
-                            ]
+                            active = [value for item in values if (value := item[name]) is not None]
                             aggregated[name] = float(np.mean(active)) if active else None
                         cvars = [_metric_value(item, "cvar_95") for item in values]
                         _, lower, upper = _mean_ci(
