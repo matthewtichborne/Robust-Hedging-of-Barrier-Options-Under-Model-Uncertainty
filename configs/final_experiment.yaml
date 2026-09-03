@@ -1,0 +1,139 @@
+phase: 9
+status: pre_confirmation_research_freeze
+provenance:
+  confirmation_implementation_commit: 39344434ea45c0b44ffb860976a3b58594369de2
+  dependency_lock_sha256: d4995589904c2f2ae37008660ee74451809da5b759a21ae9f6b2a5b8f3425cd5
+  confirmation_config_sha256: 8cdf431c6a00da90a5b9442c564511456c80134c7ea1d2db017b5d35cd4f31bf
+  source_sha256:
+    policy_network: 53305808528fe5d7eb8134ac512779f544396fa38ca98ce78ec3e2b7d9355204
+    policy_state: a81311bb14eaa5e1dc2b20bfaace4eefa0f60d89fb68dfa660214d67a0ed3ade
+    robust_training: 62600364aa9ca9e7bd08097b6cdb177fb65acbe6b0030af00f9f2a432a48c9af
+    pnl_engine: 237af705391468637e27ad6f6eddad536adb33ef7dd9eb1c9f4a5667b265cb6d
+    training_ranges: 745c4917ff58bce8ad8eabbfa4af308691d6f40737c5e6da9e3feec33025c1b4
+    heston_qe: 1d114c6dcc20ab7c356848a35b5b9ba10bc6c6be7de1aa1940263e928e1b916b
+    bates: 9ce8fca471ca68eb693ea414420da722804d20870417ddac39b69b410aef67c2
+    regime: 699b372e0d98ab073a8f6ad16ab9f9e76a81457d699cb697d6e25f802772ccab
+contract_grid:
+  s0: 100.0
+  strike: 100.0
+  barriers: [115.0, 120.0, 130.0]
+  primary_barrier: 120.0
+  maturity: 0.25
+  rate: 0.0
+  dividend_yield: 0.0
+  monitoring: every_rebalance_date_including_initial_and_maturity
+  control: matching_european_call
+simulation:
+  gbm_scheme: exact_lognormal
+  heston_scheme: andersen_qe_martingale_corrected
+  bates_scheme: qe_with_drift_compensated_compound_normal_log_jumps
+  regime_scheme: projected_euler_variance_two_state_markov
+  random_generator: numpy_default_rng_pcg64
+  simulation_precision: float64
+nominal_heston: {v0: 0.04, kappa: 2.0, theta: 0.04, xi: 0.5, rho: -0.7}
+heston_training_distribution:
+  sampling_level: environment
+  distribution: independent_uniform
+  initial_volatility: [0.12, 0.35]
+  long_run_volatility: [0.12, 0.35]
+  kappa: [0.5, 5.0]
+  xi: [0.2, 1.0]
+  rho: [-0.9, -0.2]
+  retain_feller_violations: true
+policy:
+  state_fields: 8
+  activation: silu
+  time_sharing: shared_across_dates
+  position_bound: 2.0
+  output: bounded_target_position
+  knockout_position: 0.0
+  arithmetic_precision: float32
+nominal_policy:
+  architecture: [32, 32]
+  policy_form: direct
+  variance_observable: true
+  objective: empirical_cvar_95
+  optimizer: adam
+  learning_rate: 0.002
+  updates: 120
+  stored_training_paths: 2048
+  minibatch: 512
+  training_steps: 21
+  training_cost_rate: 0.0005
+  model_seed: 20261611
+  path_seed: 20261601
+  checkpoint_rule: fixed_no_confirmation_selection
+robust_policy:
+  candidate_config: configs/confirmation.yaml
+  checkpoint_rule: minimum_worst_confirmation_cvar_then_mean_then_id
+  selected_candidate_id: pending_confirmation
+  selected_checkpoint_file: pending_confirmation
+  selected_checkpoint_sha256: pending_confirmation
+evaluation:
+  primary_rebalance_steps: 63
+  alternative_rebalance_steps: 21
+  numerical_sensitivity_steps: 126
+  cost_rates: [0.0, 0.0001, 0.0005, 0.001]
+  central_cost_rate: 0.0005
+  paths_per_environment_frequency: 20000
+  independent_path_seeds: 3
+  premium_convention: sample_mean_payoff_centered_hedge_only_loss
+  primary_metrics:
+    - cvar_95
+    - worst_environment_cvar_95
+    - mean_environment_cvar_95
+    - terminal_pnl_standard_deviation
+    - centered_error_rmse
+    - mean_transaction_cost
+    - mean_turnover
+  secondary_metrics:
+    - mean_loss
+    - median_loss
+    - cvar_99
+    - sample_maximum_loss
+    - probability_loss_exceeds_5
+    - interquartile_range
+    - position_saturation_rate
+    - average_absolute_hedge
+    - trade_count
+    - barrier_proximity_conditionals
+    - knockout_conditionals
+inference:
+  interval: paired_percentile_bootstrap
+  confidence_level: 0.95
+  bootstrap_resamples: 2000
+  alternatives: two_sided
+  worst_environment: resample_within_environment_then_propagate_maximum
+  secondary_p_value_adjustment: holm
+final_suite_generation:
+  phase: 10_only_after_this_freeze_is_committed
+  algorithm: numpy_default_rng_pcg64_independent_stratified_uniform_draws
+  generator_seed: 20261401
+  path_seed_base: 202614100
+  bootstrap_seed_base: 202615100
+  categories:
+    nominal_heston: 1
+    heston_interpolation: 4
+    heston_corners: 4
+    heston_single_boundary_extrapolation: 4
+    bates_low_intensity: 2
+    bates_high_intensity: 2
+    bates_negative_jump: 2
+    bates_symmetric_control: 1
+    regime_persistent_high: 2
+    regime_late_transition: 2
+  ordering: category_then_generated_index
+  exact_parameters_output: configs/final_stress_manifest.yaml
+  immutable_before_evaluation: true
+strategies:
+  - no_hedge
+  - vanilla_black_scholes_delta
+  - continuous_black_scholes_barrier_delta
+  - frozen_ridge_minimum_variance
+  - fixed_nominal_neural
+  - confirmation_selected_robust_neural
+access_control:
+  explicit_final_unlock_required: true
+  audit_required: true
+  final_manifest_generated: false
+  final_paths_accessed: false

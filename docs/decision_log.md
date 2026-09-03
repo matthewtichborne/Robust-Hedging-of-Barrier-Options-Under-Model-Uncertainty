@@ -296,3 +296,18 @@
   non-selected outcomes. The marginal selections have not been tested jointly and
   are not confirmation evidence.
 - No confirmation or final stress suite was created or inspected.
+
+## 2026-09-03 — Phase 9 pre-confirmation research freeze
+
+- Limited confirmation to three predeclared candidates: the Phase 7 baseline, the
+  complete composition of Phase 8 marginal choices, and a simplified latent-variance,
+  beta-2 candidate.
+- Froze three new generator settings crossed with 21/63 rebalances and 5/10-bp costs,
+  5,000 paths per scenario, disjoint seeds, and worst-scenario CVaR selection with
+  deterministic tie-breakers.
+- Froze the contract grid, final cost/frequency grid, generator schemes, nominal and
+  robust training rules, strategy set, metrics, inference, final-suite generation
+  recipe, and access controls in `docs/research_freeze.md` and
+  `configs/final_experiment.yaml`.
+- Committed the confirmation implementation before access. No confirmation path had
+  been simulated and no final manifest or final path existed at this point.
