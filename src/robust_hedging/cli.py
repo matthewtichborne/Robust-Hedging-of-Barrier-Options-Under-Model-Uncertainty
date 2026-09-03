@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from robust_hedging.derivatives.contracts import UpAndOutCall
+from robust_hedging.evaluation.final_manifest import write_frozen_final_manifest
 from robust_hedging.models.bates import BatesParameters
 from robust_hedging.models.gbm import GBMParameters
 from robust_hedging.models.heston import HestonParameters
@@ -109,6 +110,10 @@ def _parser() -> argparse.ArgumentParser:
         "confirm-phase-nine", help="perform the one-time frozen Phase 9 confirmation"
     )
     phase_nine.add_argument("--acknowledge-one-time-use", action="store_true")
+    phase_ten = subparsers.add_parser(
+        "generate-final-manifest", help="generate the frozen Phase 10 manifest without paths"
+    )
+    phase_ten.add_argument("--acknowledge-research-freeze", action="store_true")
     return parser
 
 
@@ -342,6 +347,22 @@ def main() -> None:
         print(json.dumps(phase_nine_report.to_dict(), indent=2, sort_keys=True))
         if not phase_nine_report.passed:
             raise SystemExit(1)
+    elif args.command == "generate-final-manifest":
+        if not args.acknowledge_research_freeze:
+            raise SystemExit("manifest generation requires --acknowledge-research-freeze")
+        manifest, manifest_hash = write_frozen_final_manifest(Path.cwd())
+        print(
+            json.dumps(
+                {
+                    "environment_count": len(manifest.environments),
+                    "manifest_sha256": manifest_hash,
+                    "path_simulation_performed": False,
+                    "policy_evaluation_performed": False,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
 
 
 if __name__ == "__main__":

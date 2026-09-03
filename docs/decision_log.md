@@ -325,3 +325,16 @@
   extra width, lower learning rate, zero-cost training, and 63-step training were
   removed through the predeclared simplified candidate, not a new trial.
 - No final stress manifest or final path was generated or inspected.
+
+## 2026-09-03 — Phase 10 generator freeze before manifest generation
+
+- Converted the already frozen category counts, stratified-PCG64 procedure, and seed
+  into exact parameter rules before generating any final environment.
+- Required 24 uniquely named environments, three unique future path seeds each,
+  Heston interpolation/corner/single-boundary-extrapolation invariants, both sides of
+  the Feller condition, four Bates stress types, and two regime stress types.
+- Defined regime transition dynamics in frequency-independent continuous-time terms,
+  except for the explicit late-transition stress, which uses a frozen transition-time
+  fraction.
+- Added a one-time clean-commit generator and audit. It serializes parameters only;
+  Phase 10 performs no path simulation and no policy evaluation.

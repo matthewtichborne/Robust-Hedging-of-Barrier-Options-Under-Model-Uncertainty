@@ -138,6 +138,43 @@ final_suite_generation:
     regime_persistent_high: 2
     regime_late_transition: 2
   ordering: category_then_generated_index
+  parameter_rules:
+    heston_interpolation: latin_hypercube_strictly_inside_training_bounds
+    heston_corners: four_unique_bound_vectors_including_one_feller_each_side
+    heston_single_boundary_extrapolation:
+      base: latin_hypercube_inside_training_bounds
+      exactly_one_dimension_outside: true
+      outside_values:
+        initial_volatility: [0.10, 0.38]
+        long_run_volatility: [0.10, 0.38]
+        kappa: [0.35, 5.75]
+        xi: [0.12, 1.15]
+        rho: [-0.96, -0.10]
+    bates_low_intensity:
+      intensity: [0.15, 0.50]
+      mean_log_jump: [-0.08, 0.02]
+      jump_volatility: [0.05, 0.15]
+    bates_high_intensity:
+      intensity: [1.50, 3.00]
+      mean_log_jump: [-0.12, 0.00]
+      jump_volatility: [0.12, 0.25]
+    bates_negative_jump:
+      intensity: [0.50, 1.50]
+      mean_log_jump: [-0.25, -0.12]
+      jump_volatility: [0.10, 0.25]
+    bates_symmetric_control:
+      intensity: [0.50, 1.00]
+      mean_log_jump: 0.0
+      jump_volatility: [0.10, 0.20]
+    regime_persistent_high:
+      transition_rule: continuous_time_intensities
+      low_to_high_intensity_per_year: [1.0, 4.0]
+      high_to_low_intensity_per_year: [0.10, 0.80]
+      initial_high_probability: [0.50, 0.90]
+    regime_late_transition:
+      transition_rule: forced_low_to_high_at_fraction
+      transition_time_fraction: [0.70, 0.90]
+      high_is_absorbing_after_transition: true
   exact_parameters_output: configs/final_stress_manifest.yaml
   immutable_before_evaluation: true
 strategies:
