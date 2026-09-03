@@ -13,6 +13,7 @@ from robust_hedging.models.regime_switching import (
 )
 from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
+from robust_hedging.validation.phase_eight import frozen_development_trials, validate_phase_eight
 from robust_hedging.validation.phase_five import validate_phase_five
 from robust_hedging.validation.phase_one import validate_phase_one
 from robust_hedging.validation.phase_seven import validate_phase_seven
@@ -96,6 +97,12 @@ def _parser() -> argparse.ArgumentParser:
     phase_seven.add_argument("--evaluation-paths", type=int, default=5000)
     phase_seven.add_argument("--steps", type=int, default=21)
     phase_seven.add_argument("--updates", type=int, default=120)
+    phase_eight = subparsers.add_parser(
+        "run-development-study", help="run the frozen Phase 8 bounded development study"
+    )
+    phase_eight.add_argument("--training-paths-per-environment", type=int, default=256)
+    phase_eight.add_argument("--minibatch-per-environment", type=int, default=64)
+    phase_eight.add_argument("--evaluation-paths", type=int, default=2000)
     return parser
 
 
@@ -300,6 +307,27 @@ def main() -> None:
         )
         print(json.dumps(phase_seven_report.to_dict(), indent=2, sort_keys=True))
         if not phase_seven_report.passed:
+            raise SystemExit(1)
+    elif args.command == "run-development-study":
+        phase_eight_report = validate_phase_eight(
+            trials=frozen_development_trials(),
+            model_seed=20261211,
+            sampler_seed=20261201,
+            robust_path_seeds=(20261221, 20261222, 20261223, 20261224),
+            evaluation_seeds={
+                "nominal_heston": 20261230,
+                "heston_in_range": 20261231,
+                "heston_corner": 20261232,
+                "development_bates": 20261233,
+                "development_regime": 20261234,
+            },
+            paths_per_training_environment=args.training_paths_per_environment,
+            minibatch_per_environment=args.minibatch_per_environment,
+            n_evaluation_paths=args.evaluation_paths,
+            evaluation_cost_rate=0.0005,
+        )
+        print(json.dumps(phase_eight_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_eight_report.passed:
             raise SystemExit(1)
 
 

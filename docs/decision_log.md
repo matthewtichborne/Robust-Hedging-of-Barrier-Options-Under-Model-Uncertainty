@@ -272,3 +272,14 @@
   all five environments.
 - All paired seed-level differences are retained. No claim of general robustness is
   made from this mixed development result.
+
+## 2026-09-03 — Phase 8 design freeze
+
+- Capped development selection at ten declared trials: one baseline and nine
+  one-factor alternatives covering every Phase 8 decision in the implementation plan.
+- Froze the Heston training environments, common disclosed evaluation populations,
+  all seed roles, a central 5-bp evaluation cost, and worst-development-CVaR selection.
+- Required all successes and failures to remain in the report and prohibited adaptive
+  follow-up trials.
+- Kept confirmation and final stress data out of scope. Phase 8 selections will be
+  treated only as candidate inputs to Phase 9.

@@ -27,3 +27,4 @@ jobs:
       - run: robust-hedging validate-minimum-variance --training-paths 20000 --selection-paths 10000 --evaluation-paths 20000 --steps 63
       - run: robust-hedging validate-nominal-neural --training-paths 2048 --evaluation-paths 5000 --steps 21 --updates 120
       - run: robust-hedging validate-robust-neural --evaluation-paths 5000 --steps 21 --updates 120
+      - run: robust-hedging run-development-study --training-paths-per-environment 256 --minibatch-per-environment 64 --evaluation-paths 2000

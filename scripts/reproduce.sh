@@ -48,3 +48,7 @@ cd "$project_dir"
   --evaluation-paths 5000 \
   --steps 21 \
   --updates 120
+.venv/bin/robust-hedging run-development-study \
+  --training-paths-per-environment 256 \
+  --minibatch-per-environment 64 \
+  --evaluation-paths 2000
