@@ -15,6 +15,7 @@ from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_five import validate_phase_five
 from robust_hedging.validation.phase_one import validate_phase_one
+from robust_hedging.validation.phase_seven import validate_phase_seven
 from robust_hedging.validation.phase_six import validate_phase_six
 from robust_hedging.validation.phase_three import validate_phase_three
 from robust_hedging.validation.phase_two import validate_phase_two
@@ -89,6 +90,12 @@ def _parser() -> argparse.ArgumentParser:
     phase_six.add_argument("--evaluation-paths", type=int, default=5000)
     phase_six.add_argument("--steps", type=int, default=21)
     phase_six.add_argument("--updates", type=int, default=120)
+    phase_seven = subparsers.add_parser(
+        "validate-robust-neural", help="run the frozen Phase 7 equal-budget comparison"
+    )
+    phase_seven.add_argument("--evaluation-paths", type=int, default=5000)
+    phase_seven.add_argument("--steps", type=int, default=21)
+    phase_seven.add_argument("--updates", type=int, default=120)
     return parser
 
 
@@ -261,6 +268,38 @@ def main() -> None:
         )
         print(json.dumps(phase_six_report.to_dict(), indent=2, sort_keys=True))
         if not phase_six_report.passed:
+            raise SystemExit(1)
+    elif args.command == "validate-robust-neural":
+        phase_seven_report = validate_phase_seven(
+            n_steps=args.steps,
+            updates=args.updates,
+            learning_rate=0.002,
+            cost_rate=0.0005,
+            nominal_paths=2048,
+            robust_environments=4,
+            robust_paths_per_environment=512,
+            nominal_batch_size=512,
+            robust_batch_size_per_environment=128,
+            beta=1.0,
+            model_seeds=(20261111, 20261112, 20261113),
+            nominal_path_seeds=(20261101, 20261102, 20261103),
+            sampler_seeds=(20261121, 20261122, 20261123),
+            robust_path_seeds=(
+                (20261141, 20261142, 20261143, 20261144),
+                (20261145, 20261146, 20261147, 20261148),
+                (20261149, 20261150, 20261151, 20261152),
+            ),
+            evaluation_seeds={
+                "nominal_heston": 20261160,
+                "heston_in_range": 20261161,
+                "heston_corner": 20261162,
+                "development_bates": 20261163,
+                "development_regime": 20261164,
+            },
+            n_evaluation_paths=args.evaluation_paths,
+        )
+        print(json.dumps(phase_seven_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_seven_report.passed:
             raise SystemExit(1)
 
 

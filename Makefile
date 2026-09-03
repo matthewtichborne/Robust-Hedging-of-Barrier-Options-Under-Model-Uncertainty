@@ -1,4 +1,4 @@
-.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two validate-heston validate-bates validate-regime validate-minimum-variance validate-nominal-neural reproduce-smoke
+.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two validate-heston validate-bates validate-regime validate-minimum-variance validate-nominal-neural validate-robust-neural reproduce-smoke
 
 test:
 	.venv/bin/python -m pytest
@@ -33,6 +33,9 @@ validate-minimum-variance:
 
 validate-nominal-neural:
 	.venv/bin/robust-hedging validate-nominal-neural --training-paths 2048 --evaluation-paths 5000 --steps 21 --updates 120
+
+validate-robust-neural:
+	.venv/bin/robust-hedging validate-robust-neural --evaluation-paths 5000 --steps 21 --updates 120
 
 reproduce-smoke:
 	./scripts/reproduce.sh

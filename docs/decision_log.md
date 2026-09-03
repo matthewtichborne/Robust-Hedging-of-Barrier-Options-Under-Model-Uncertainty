@@ -246,3 +246,29 @@
   classical deltas. These mixed development results were retained without selection.
 - Checkpoint round trips reproduce policy outputs exactly. No confirmation or final
   path, metric, or environment was accessed.
+
+## 2026-09-03 — Phase 7 design freeze
+
+- Froze uniform Heston training ranges over volatility levels, mean reversion,
+  vol-of-vol, and correlation; parameters are sampled once per environment.
+- Kept Bates and regime switching excluded from training and retained Feller-violating
+  samples rather than projecting them.
+- Defined environment-level empirical CVaRs and a normalized log-mean-exp smooth worst
+  objective with provisional development `beta = 1`.
+- Matched nominal and robust policy architecture, initial weights, optimizer, updates,
+  per-update and total path presentations, costs, bounds, and evaluation paths.
+- Froze three paired runs, all seeds, sampler tests, budget checks, and convergence
+  criteria in `docs/phase_seven_validation.md` before formal training.
+
+## 2026-09-03 — Phase 7 validation result
+
+- The frozen sampler generated 12 in-range Heston environments, 58.33% of which
+  violated the Feller condition; fixed-seed reproduction was exact.
+- Nominal and robust policies had 1,377 parameters and exactly 61,440 path
+  presentations per run. Every training objective decreased and post-knock-out
+  positions were exactly zero.
+- Robust training improved mean development CVaR in the Heston corner and Bates cases,
+  but worsened nominal, in-range Heston, and regime cases. It reduced mean turnover in
+  all five environments.
+- All paired seed-level differences are retained. No claim of general robustness is
+  made from this mixed development result.

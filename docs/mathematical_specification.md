@@ -344,3 +344,17 @@ The training objective is the Rockafellar--Uryasev form
 
 with `eta` trained jointly. Full-batch reporting evaluates the exact empirical minimum
 at the empirical quantile.
+
+## Parameter-robust neural objective
+
+For Heston training environments \(e=1,\ldots,m\), let \(R_e(\omega)\) be the
+environment-specific empirical 95% CVaR. Phase 7 uses
+
+\[
+R_{\mathrm{robust}}(\omega)=\frac{1}{\beta}
+\log\left(\frac1m\sum_{e=1}^m e^{\beta R_e(\omega)}\right).
+\]
+
+The division by \(m\) makes the aggregate equal to the common risk when all group
+risks coincide. Heston parameters are sampled once per environment from frozen bounded
+uniform distributions; Bates and regime paths are not training inputs.

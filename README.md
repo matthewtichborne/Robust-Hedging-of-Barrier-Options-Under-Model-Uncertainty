@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 6 complete
+## Current status: Phase 7 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -32,13 +32,14 @@ GBM/Black--Scholes validation laboratory:
   selection, stability, and evaluation seed separation;
 - a bounded shared feed-forward nominal hedge trained directly on differentiable
   self-financing 95% CVaR, with deterministic checkpoints and multi-seed validation;
+- an equal-capacity, equal-path-budget Heston-parameter-randomized policy using a
+  smooth worst-environment CVaR objective;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-Robust neural training is intentionally not implemented yet. All disclosed environments
-are development fixtures, not final stress environments. The final stress suite has
-not been created or inspected.
+All reported neural results are development diagnostics. Confirmation selection and
+the final stress suite have not been created or inspected.
 
 ## Set up
 
@@ -52,7 +53,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce through Phase 6
+## Reproduce through Phase 7
 
 ```bash
 make test
@@ -66,6 +67,7 @@ make validate-bates
 make validate-regime
 make validate-minimum-variance
 make validate-nominal-neural
+make validate-robust-neural
 ```
 
 Or run the complete CPU-only check:
@@ -103,6 +105,9 @@ of scope for these incremental phases.
 - [`docs/phase_six_validation.md`](docs/phase_six_validation.md) freezes and reports the
   causal neural state, CVaR training diagnostics, checkpoint tests, and multi-seed
   development comparison.
+- [`docs/phase_seven_validation.md`](docs/phase_seven_validation.md) freezes and reports
+  Heston environment sampling, equal-compute robust training, and paired development
+  comparisons.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

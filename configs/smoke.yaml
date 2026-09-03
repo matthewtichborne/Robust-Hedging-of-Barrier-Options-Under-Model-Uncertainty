@@ -54,3 +54,10 @@ phase_six:
   steps: 21
   updates: 120
   policy_seeds: [20261011, 20261012, 20261013]
+phase_seven:
+  steps: 21
+  updates: 120
+  environments_per_run: 4
+  paths_per_environment: 512
+  beta: 1.0
+  model_seeds: [20261111, 20261112, 20261113]

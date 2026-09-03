@@ -44,3 +44,7 @@ cd "$project_dir"
   --evaluation-paths 5000 \
   --steps 21 \
   --updates 120
+.venv/bin/robust-hedging validate-robust-neural \
+  --evaluation-paths 5000 \
+  --steps 21 \
+  --updates 120
