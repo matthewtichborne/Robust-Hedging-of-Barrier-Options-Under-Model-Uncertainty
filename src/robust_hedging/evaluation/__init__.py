@@ -8,6 +8,7 @@ from robust_hedging.evaluation.environments import (
 from robust_hedging.evaluation.final_manifest import (
     FinalStressManifest,
     generate_final_stress_manifest,
+    load_final_stress_manifest,
     validate_final_stress_manifest,
 )
 
@@ -16,6 +17,7 @@ __all__ = [
     "FinalStressManifest",
     "development_environment_paths",
     "generate_final_stress_manifest",
+    "load_final_stress_manifest",
     "nominal_heston_parameters",
     "validate_final_stress_manifest",
 ]

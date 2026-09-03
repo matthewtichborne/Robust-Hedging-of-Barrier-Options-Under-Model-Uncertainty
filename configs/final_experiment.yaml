@@ -1,5 +1,5 @@
-phase: 9
-status: research_frozen_after_one_time_confirmation
+phase: 10
+status: final_manifest_committed_before_evaluation
 provenance:
   confirmation_implementation_commit: 39344434ea45c0b44ffb860976a3b58594369de2
   dependency_lock_sha256: d4995589904c2f2ae37008660ee74451809da5b759a21ae9f6b2a5b8f3425cd5
@@ -187,7 +187,9 @@ strategies:
 access_control:
   explicit_final_unlock_required: true
   audit_required: true
-  final_manifest_generated: false
+  final_manifest_generated: true
+  final_manifest_file: configs/final_stress_manifest.yaml
+  final_manifest_sha256: 9fc4958725496709bc6304ee3b384313e137b54204a4da61675eb7cac5d84b92
   final_paths_accessed: false
 confirmation_record:
   status: completed
@@ -198,3 +200,10 @@ confirmation_record:
   paths_per_scenario: 5000
   selected_worst_cvar_95: 7.855418448429184
   selected_mean_cvar_95: 7.281050359743683
+final_manifest_record:
+  generation_commit: 9eeb18dac130537458e47a8ec3ae407baa028864
+  generation_audit: reports/final_manifest_generation.json
+  environment_count: 24
+  future_path_seed_count: 72
+  path_simulation_performed: false
+  policy_evaluation_performed: false

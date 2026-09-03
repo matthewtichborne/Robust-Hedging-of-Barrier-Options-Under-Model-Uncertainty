@@ -404,6 +404,39 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def load_final_stress_manifest(
+    path: Path, *, unlock_final_suite: bool = False, expected_sha256: str | None = None
+) -> FinalStressManifest:
+    """Load a committed manifest only after an explicit final-suite unlock."""
+    if not unlock_final_suite:
+        raise PermissionError("final stress manifest requires explicit unlock")
+    if expected_sha256 is not None and _sha256(path) != expected_sha256:
+        raise ValueError("final stress manifest hash mismatch")
+    payload = json.loads(path.read_text())
+    environments = tuple(
+        FinalStressEnvironment(
+            environment_id=item["environment_id"],
+            category=item["category"],
+            family=item["family"],
+            parameters=item["parameters"],
+            path_seeds=(item["path_seeds"][0], item["path_seeds"][1], item["path_seeds"][2]),
+            bootstrap_seed=item["bootstrap_seed"],
+        )
+        for item in payload["environments"]
+    )
+    manifest = FinalStressManifest(
+        schema_version=payload["schema_version"],
+        generator=payload["generator"],
+        generator_seed=payload["generator_seed"],
+        path_seed_base=payload["path_seed_base"],
+        bootstrap_seed_base=payload["bootstrap_seed_base"],
+        environments=environments,
+    )
+    if not validate_final_stress_manifest(manifest).passed:
+        raise ValueError("final stress manifest failed validation")
+    return manifest
+
+
 def write_frozen_final_manifest(project_root: Path) -> tuple[FinalStressManifest, str]:
     """Generate the final manifest once from a clean post-freeze commit."""
     output_path = project_root / "configs" / "final_stress_manifest.yaml"

@@ -338,3 +338,14 @@
   fraction.
 - Added a one-time clean-commit generator and audit. It serializes parameters only;
   Phase 10 performs no path simulation and no policy evaluation.
+
+## 2026-09-03 — Phase 10 manifest generation result
+
+- Generated 24 final environment records from clean commit `9eeb18d` using frozen
+  seed 20261401 and committed all exact parameters and 72 future path seeds.
+- Every structural, range, Feller-coverage, Bates, regime, identifier, and seed
+  invariant passed. The manifest SHA-256 is `9fc495...d84b92`.
+- Added an explicit unlock and SHA-256 check to the loader. Existing manifest and
+  audit files prevent regeneration.
+- Simulated no stochastic path and evaluated no strategy. Final results remain wholly
+  unseen until Phase 11.
