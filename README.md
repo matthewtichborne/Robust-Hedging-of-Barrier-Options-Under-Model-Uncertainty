@@ -1,74 +1,90 @@
 # Robust Hedging of Barrier Options Under Model Uncertainty
 
-This repository is a reproducible simulation study of whether training across a
-controlled distribution of stochastic-volatility environments reduces worst-case
-hedging loss and 95% CVaR under model misspecification.
+![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green.svg)
+![Status](https://img.shields.io/badge/Research-frozen-blueviolet)
 
-## Current status: Phase 11 complete
+A reproducible simulation study of whether Heston-parameter randomisation reduces
+worst-case barrier-option hedging risk under held-out model misspecification.
 
-The repository currently contains the research/accounting foundation and the complete
-GBM/Black--Scholes validation laboratory:
+The answer is qualified but useful: the selected robust neural hedge reduced the
+worst-environment 95% CVaR from **12.7271 to 10.5461** versus the same-capacity
+nominal neural hedge, an absolute reduction of **2.1810 (17.1%)**. Mean-environment
+CVaR increased from **7.2909 to 7.4732 (2.5%)**. The benefit was concentrated in
+severe unseen Bates jump stresses; robust improved 7 of 24 environments and worsened
+17. This supports a narrow worst-case result, not uniform dominance.
 
-- the frozen research question and Phase 0 scope;
-- an exact-lognormal NumPy GBM simulator with injectable random drivers;
-- a European call payoff and minimal scalar Black--Scholes price oracle;
-- a no-hedge benchmark;
-- vectorised analytic Black--Scholes Greeks;
-- Monte Carlo price estimates with confidence intervals;
-- a self-financing vanilla-call delta hedge;
-- nested common-random-number convergence and transaction-cost experiments;
-- discrete up-and-out monitoring, payoff, and absorbing alive state;
-- continuous Black--Scholes up-and-out price/delta with an independent quadrature
-  oracle;
-- a classical barrier-delta hedge with immediate post-knockout liquidation;
-- projected full-truncation Euler and martingale-corrected Andersen QE Heston
-  simulators;
-- an independent semi-analytic Heston European-call pricer;
-- a drift-compensated Bates generator with exact aggregate normal log jumps and an
-  independent Fourier call reference;
-- a jump-free two-state Markov regime-switching volatility generator with latent-state
-  diagnostics;
-- a transparent per-date ridge minimum-variance barrier hedge with strict fit,
-  selection, stability, and evaluation seed separation;
-- a bounded shared feed-forward nominal hedge trained directly on differentiable
-  self-financing 95% CVaR, with deterministic checkpoints and multi-seed validation;
-- an equal-capacity, equal-path-budget Heston-parameter-randomized policy using a
-  smooth worst-environment CVaR objective;
-- a bounded ten-trial, one-factor-at-a-time development study covering architecture,
-  policy form, variance observability, robust temperature, optimisation, cost
-  assumption, and rebalance frequency, with every outcome retained;
-- a one-time audited confirmation across new Heston, Bates, regime, cost, and
-  frequency scenarios, followed by an immutable selected checkpoint and complete
-  research freeze;
-- an immutable 24-environment final stress manifest generated after the research
-  freeze, with explicit access control and no path or policy evaluation;
-- a one-time audited final evaluation with 3,456 complete metric rows, paired
-  seed-cluster intervals, cost/turnover analysis, and barrier/knockout conditionals;
-- explicit self-financing stock/cash accounting;
-- proportional costs on initial establishment, rebalances, and liquidation;
-- deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
+The study is complete at Phase 13. Phase 12 extensions were intentionally omitted so
+they cannot blur the frozen core result.
 
-The selected robust checkpoint is based on the single disclosed confirmation run. The
-final evaluation is complete and immutable; no post-final tuning is permitted.
+## Primary final result
 
-## Set up
+The primary specification is a zero-rebate up-and-out call with spot and strike 100,
+barrier 120, maturity 0.25 years, 63 rebalances, and 5-bp one-way proportional costs.
+Each strategy is evaluated on identical paths in 24 untouched environments, with
+three independent 20,000-path populations per environment. Lower CVaR is better.
 
-Python 3.12 or newer is required.
+| Strategy | Mean environment CVaR95 | Worst CVaR95 | Worst 95% cluster CI |
+|---|---:|---:|---:|
+| No hedge | 12.1179 | 14.2173 | [14.2037, 14.2388] |
+| Vanilla BS delta | 8.2859 | 21.1630 | [21.1340, 21.2126] |
+| Continuous BS barrier delta | 8.5422 | 15.1082 | [14.9704, 15.2587] |
+| Frozen ridge minimum variance | 9.1606 | 16.5271 | [16.3734, 16.7395] |
+| Fixed nominal neural | **7.2909** | 12.7271 | [12.7079, 12.7434] |
+| Selected robust neural | 7.4732 | **10.5461** | [10.5346, 10.5634] |
+
+Intervals use 2,000 path-seed-cluster bootstrap resamples and are coarse because
+there are three independent seed clusters. The primary loss is hedge-only P&L centred
+within each shared payoff sample. A separately reported secondary metric adds one
+common nominal-Heston premium.
+
+## Research architecture
+
+![Frozen research and evaluation architecture](docs/architecture.svg)
+
+The final suite was generated only after the question, accounting, strategies,
+training environments, objectives, costs, contracts, metrics, inference, and seeds
+were frozen. No policy was retuned after final access.
+
+## What is implemented
+
+- Exact-lognormal NumPy GBM with analytic Black--Scholes controls.
+- Discrete up-and-out monitoring and an independent continuous barrier-price oracle.
+- Self-financing stock/cash accounting with initial, rebalance, knock-out, and final
+  liquidation costs.
+- Full-truncation Euler and martingale-corrected Andersen QE Heston simulation.
+- Drift-compensated Bates jumps with an independent Fourier call reference.
+- Two-state regime-switching volatility with transition and occupancy diagnostics.
+- No-hedge, vanilla delta, barrier delta, and ridge minimum-variance benchmarks.
+- Equal-capacity nominal and distributionally trained neural hedges with direct CVaR
+  optimisation and deterministic checkpoints.
+- Bounded development, one-time confirmation, immutable final-manifest generation,
+  one-time final evaluation, and paired seed-cluster inference.
+- Deterministic report generation from hash-verified final JSON artifacts.
+
+## Reproduce
+
+Python 3.12 or newer and a LaTeX installation with `latexmk` are required for the
+paper. The simulation and test workflow is CPU-only.
 
 ```bash
 uv sync --extra dev
-```
-
-Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fallback
-is `python3.12 -m venv .venv` followed by
-`.venv/bin/python -m pip install -e '.[dev]'`.
-
-## Reproduce through Phase 11
-
-```bash
 make test
 make lint
 make typecheck
+make reproduce-smoke
+make paper
+```
+
+`make reproduce-smoke` reruns the disclosed validation and development checks. It
+does not reopen the one-time confirmation or final suite. `make paper` verifies the
+committed final-output hashes, regenerates all eight core tables and publication
+figures, and writes `output/pdf/robust_barrier_hedging_report.pdf`.
+
+Individual validation commands are also available:
+
+```bash
 make validate-gbm
 make validate-phase-one
 make validate-phase-two
@@ -81,63 +97,52 @@ make validate-robust-neural
 make run-development-study
 ```
 
-Or run the complete CPU-only check:
+The one-time commands `confirm-phase-nine`, `generate-final-manifest`, and
+`run-final-evaluation` now refuse accidental reuse or require explicit unlocks. Their
+audited outputs are committed.
 
-```bash
-make reproduce-smoke
+## Evidence map
+
+- [Research paper](output/pdf/robust_barrier_hedging_report.pdf): formal methods,
+  results, figures, limitations, appendices, and reproduction instructions.
+- [Final result tables](docs/final_result_tables.md): all eight core tables generated
+  from immutable final artifacts.
+- [Final results](docs/phase_eleven_results.md): concise primary interpretation and
+  conditional results.
+- [Validation summary](docs/validation_summary.md): cross-phase numerical evidence and
+  links to exact tolerance reports.
+- [Research freeze](docs/research_freeze.md): the complete design frozen before final
+  manifest generation.
+- [Accounting specification](docs/pnl_accounting.md): normative self-financing and
+  transaction-cost equations.
+- [Limitations](docs/limitations.md): explicit claim boundary.
+- [CV bullet evidence](docs/cv_bullets.md): traceable wording and denominators for job
+  applications.
+- `reports/final/metrics.json`: 3,456 complete final metric rows.
+- `reports/final/paired_comparisons.json`: 120 paired final comparisons.
+- `reports/final/final_access.json`: run, commit, configuration, checkpoint, and output
+  hashes.
+
+## Repository map
+
+```text
+src/robust_hedging/   Models, pricing, hedges, policies, training, evaluation, reporting
+tests/                Unit, numerical, accounting, and report regression tests
+configs/              Development, confirmation, freeze, and final manifests
+artifacts/            Frozen coefficients and neural checkpoints
+reports/              Audited machine-readable experiment outputs
+docs/                 Specifications, phase evidence, tables, limitations, CV source
+paper/                LaTeX source, bibliography, generated figures and tables
+output/pdf/            Built research paper
+scripts/              CPU reproduction workflow
 ```
 
-The frozen smoke inputs are recorded in `configs/smoke.yaml`; each CLI command receives
-the same values explicitly while a validated general configuration loader remains out
-of scope for these incremental phases.
+## Claim boundary
 
-The one-time Phase 9 confirmation is deliberately excluded from the repeatable smoke
-workflow. Its complete audited output and checkpoints are committed; rerunning
-`confirm-phase-nine` is refused to preserve the holdout boundary.
-Phase 10 manifest generation is likewise one-time and excluded; deterministic
-alternate-seed generator tests and the committed audit provide repeatable validation.
-The Phase 11 final access is also excluded. Its complete hashed outputs are committed,
-while alternate-seed end-to-end tests validate the evaluation schema.
+These are synthetic risk-neutral simulation results, not historical returns, a market
+calibration, a trading recommendation, or evidence of profitable option selling. A
+finite stress suite cannot prove robustness to all dynamics. Market impact, discrete
+bid-ask behaviour, liquidity constraints, noisy variance filtering, and continuous
+barrier monitoring are outside the frozen core study.
 
-## Methodology
-
-- [`docs/research_design.md`](docs/research_design.md) states the question, hypotheses,
-  scope, and leakage boundary.
-- [`docs/mathematical_specification.md`](docs/mathematical_specification.md) specifies
-  the exact GBM transition and analytic reference.
-- [`docs/pnl_accounting.md`](docs/pnl_accounting.md) is the normative accounting
-  convention and maps each equation to the code.
-- [`docs/simulator_validation.md`](docs/simulator_validation.md) records numerical
-  checks and tolerances.
-- [`docs/phase_one_validation.md`](docs/phase_one_validation.md) freezes and reports the
-  Black--Scholes control laboratory.
-- [`docs/phase_two_validation.md`](docs/phase_two_validation.md) freezes the barrier
-  contract, classical benchmark, monitoring-convergence checks, and verified results.
-- [`docs/phase_three_validation.md`](docs/phase_three_validation.md) freezes and reports
-  Heston Euler/QE, martingale, moment, refinement, and semi-analytic price validation.
-- [`docs/phase_four_validation.md`](docs/phase_four_validation.md) freezes and reports
-  Bates jump and regime-switching transition, martingale, limiting-case, and fixture
-  validation.
-- [`docs/phase_five_validation.md`](docs/phase_five_validation.md) freezes and reports
-  ridge selection, leakage controls, coefficient stability, and the complete disclosed
-  development benchmark table.
-- [`docs/phase_six_validation.md`](docs/phase_six_validation.md) freezes and reports the
-  causal neural state, CVaR training diagnostics, checkpoint tests, and multi-seed
-  development comparison.
-- [`docs/phase_seven_validation.md`](docs/phase_seven_validation.md) freezes and reports
-  Heston environment sampling, equal-compute robust training, and paired development
-  comparisons.
-- [`docs/phase_eight_validation.md`](docs/phase_eight_validation.md) freezes and reports
-  the complete bounded development grid and its marginal selections.
-- [`docs/phase_nine_validation.md`](docs/phase_nine_validation.md) reports the audited
-  one-time confirmation and selected checkpoint.
-- [`docs/research_freeze.md`](docs/research_freeze.md) and
-  [`configs/final_experiment.yaml`](configs/final_experiment.yaml) freeze the complete
-  downstream research design before final-suite generation.
-- [`docs/phase_ten_validation.md`](docs/phase_ten_validation.md) records immutable
-  manifest generation and structural validation without policy evaluation.
-- [`docs/phase_eleven_results.md`](docs/phase_eleven_results.md) reports the frozen
-  final frontier, paired comparisons, costs, turnover, and conditional results.
-- [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
-
-The project is a synthetic research experiment, not a historical or live-trading claim.
+Released as `v1.0.0` under the MIT License.

@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{enumitem}
+\usepackage{float}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\pgfplotsset{compat=1.18}
+\hypersetup{colorlinks=true,hypertexnames=false,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\setlist{nosep,leftmargin=*}
+
+\title{Robust Hedging of Barrier Options Under Model Uncertainty}
+\author{Matthew Tichborne}
+\date{Release v1.0.0 -- 3 September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This study asks whether hedging an up-and-out call with a neural policy trained over a
+distribution of Heston environments reduces tail loss under model misspecification.
+Six frozen strategies are compared on common simulated paths across 24 untouched
+Heston, Bates jump-diffusion, and regime-switching environments. The primary design
+uses a barrier of 120, 63 rebalances, a 5-basis-point one-way proportional cost, three
+independent 20,000-path populations per environment, and centred hedge-only loss.
+The selected robust neural hedge lowers worst-environment 95\% conditional value at
+risk (CVaR) from 12.7271 for the nominal neural hedge to 10.5461, a reduction of
+2.1810 (17.1\%), while increasing mean-environment CVaR from 7.2909 to 7.4732
+(2.5\%). Its benefit is concentrated in severe unseen jump stresses: it improves 7
+of 24 environments and worsens 17. The result supports a narrow worst-case claim,
+not uniform dominance or historical profitability.
+\end{abstract}
+
+\section{Introduction and research question}
+Barrier options create a demanding hedging problem because the liability can vanish
+at a path-dependent boundary. A hedge calibrated to one diffusion can therefore be
+fragile to stochastic volatility, jumps, monitoring frequency, and transaction
+costs. Deep hedging provides a direct route from state variables to positions
+\citep{buehler2019}, while distributional training offers a practical, finite form of
+model randomisation. Neither mechanism establishes a formal robust-control guarantee.
+
+The predeclared primary question is: \emph{does a neural hedge trained over a bounded
+distribution of Heston parameters reduce worst-environment hedging loss and 95\%
+CVaR relative to a same-capacity nominal-Heston neural hedge under held-out model
+misspecification?} The primary hypothesis concerns the maximum over a finite frozen
+suite. Mean performance, turnover, barrier conditionals, and comparisons with
+classical strategies are secondary.
+
+The contribution is as much experimental as algorithmic. Pricing controls,
+stochastic generators, the self-financing ledger, benchmark hedges, training budgets,
+confirmation selection, final environments, and inference rules are separated by
+explicit freeze boundaries. The final suite was generated only after the research
+design was committed and was evaluated once with no subsequent tuning.
+
+\section{Barrier option and hedging problem}
+Let $S_0=100$, strike $K=100$, maturity $T=0.25$, and upper barrier $H$. With discrete
+monitoring at all simulated dates, including inception and maturity, define
+\[
+ A_i=\prod_{j=0}^{i}\mathbf{1}\{S_{t_j}<H\},\qquad
+ X=(S_T-K)^+A_n.
+\]
+Equality with the barrier knocks out the claim. Once $A_i=0$, it remains zero and the
+stock hedge is liquidated immediately.
+
+For a predictable target position $\delta_i$, proportional one-way cost rate $c$,
+and cash account $B_i$, the ledger establishes the initial hedge, charges
+$cS_{t_i}|\delta_i-\delta_{i-1}|$ on every trade, accrues cash at the risk-free rate,
+and liquidates the final stock position. The seller P\&L is terminal wealth minus
+$X$. Primary hedge-only loss subtracts each shared payoff sample mean, isolating
+hedging dispersion from an environment-specific valuation constant. A secondary
+total-seller loss uses one independently estimated nominal-Heston premium. These two
+quantities are reported separately.
+
+For losses $L_1,\ldots,L_N$, empirical CVaR at $\alpha=0.95$ is trained through the
+Rockafellar--Uryasev representation
+\[
+ \min_{\eta}\left\{\eta+\frac{1}{(1-\alpha)N}
+ \sum_{j=1}^{N}(L_j-\eta)^+\right\},
+\]
+following \citet{rockafellar2000}. Lower values are better.
+
+\section{GBM, Heston, Bates and regime-switching models}
+The exact GBM control is
+\[
+ S_{t+\Delta}=S_t\exp\left[(r-q-\tfrac12\sigma^2)\Delta+
+ \sigma\sqrt{\Delta}Z\right].
+\]
+It anchors Black--Scholes prices and Greeks \citep{blackscholes1973}.
+
+The Heston model \citep{heston1993} evolves spot and variance as
+\[
+ \frac{dS_t}{S_t}=(r-q)dt+\sqrt{v_t}\,dW_t^S,\qquad
+ dv_t=\kappa(\theta-v_t)dt+\xi\sqrt{v_t}\,dW_t^v,
+\]
+with $d\langle W^S,W^v\rangle_t=\rho dt$. Production simulation uses the
+martingale-corrected Andersen quadratic-exponential scheme \citep{andersen2008}; a
+projected full-truncation Euler scheme is retained only as a transparent numerical
+reference.
+
+Bates stresses add compound-Poisson normal log jumps \citep{bates1996}, including the
+compensator in spot drift. Regime stresses switch between low- and high-variance
+states using either a Markov transition rule or a forced late transition. Bates and
+regime dynamics are unseen during neural training. Their final parameters are
+stylised stress scenarios, not calibrated physical or risk-neutral market estimates.
+
+\section{Simulation schemes and numerical validation}
+The validation sequence deliberately preceded learned policies. Exact GBM terminal
+moments and call prices were checked against independent formulas. The continuous
+Black--Scholes up-and-out price and delta were checked against an absorbing-density
+quadrature and finite differences. Heston QE-M and Euler outputs were compared with
+an independent Fourier call pricer, with correlated-driver, martingale, mean-variance,
+refinement, and deterministic-limit checks. Bates validation covered Poisson jump
+counts, aggregate jump moments, compensated martingales, Fourier prices, and the
+zero-intensity Heston limit. Regime validation covered transition probabilities,
+occupancy recursion, martingales, and deterministic state fixtures.
+
+All frozen engineering validators passed. Table~\ref{tab:validation} gives a compact
+index; exact tolerances and outputs are retained in the repository validation report.
+Common random numbers are used for paired numerical and strategy comparisons, in the
+spirit of standard Monte Carlo variance reduction \citep{glasserman2004}.
+
+\section{Classical and minimum-variance hedges}
+The benchmark set comprises no hedge, a vanilla Black--Scholes delta, a continuous-
+monitoring Black--Scholes barrier delta applied to a discretely monitored liability,
+and a transparent ridge minimum-variance hedge. The ridge policy is fit separately by
+date using current variance and the barrier delta plus an intercept. Its penalty is
+selected on an independent nominal-Heston sample before final evaluation.
+
+The continuous barrier delta is intentionally misspecified in both dynamics and
+monitoring convention. That makes it an interpretable reference rather than an oracle
+for the final experiment. All positions are bounded in $[-2,2]$ and are forced to zero
+after knock-out. Table~\ref{tab:strategies} records definitions and parameter counts.
+
+\section{Nominal and robust neural hedge objectives}
+Both neural policies use one time-shared feed-forward network with two 32-unit SiLU
+hidden layers and 1,377 trainable parameters. The eight candidate state fields are
+log moneyness, barrier distance, time remaining, variance or its masked value, alive
+state, previous hedge, cost rate, and the frozen barrier delta. Output is a bounded
+target stock position. The nominal policy observes variance and minimises empirical
+95\% CVaR on one nominal Heston environment.
+
+The robust policy trains on four independently sampled Heston parameter environments
+and does not observe variance. If $C_e$ is environment $e$'s CVaR, the objective is
+the normalised smooth maximum
+\[
+ \frac{1}{\beta}\log\sum_{e=1}^{m}\exp(\beta C_e)-
+ \frac{\log m}{\beta},\qquad \beta=2.
+\]
+Nominal and robust policies use identical architecture, update count, and total path
+presentations. Bates and regime paths never enter training.
+
+\section{Experimental design and held-out stress tests}
+Development used five disclosed environments and a hard cap of ten one-factor trials.
+A one-time confirmation compared three frozen candidates on 12 new Heston, Bates, and
+regime scenarios. The predeclared rule selected the lowest worst confirmation CVaR,
+then mean CVaR, then candidate identifier. Only after selection were the full design,
+strategies, costs, monitoring frequencies, contracts, metrics, seeds, and confidence
+interval method frozen.
+
+The deterministic final manifest contains 24 environments: one nominal Heston, four
+Heston interpolations, four Heston corners, four single-boundary Heston
+extrapolations, seven Bates jump scenarios, and four regime scenarios. Every strategy
+uses identical paths within an environment, seed, contract, frequency, and cost. The
+primary specification is $H=120$, 63 rebalances, and 5 basis points. Each environment
+contains three independent 20,000-path populations. Paired 95\% intervals use 2,000
+path-seed-cluster bootstrap resamples; only three clusters make their resolution
+coarse. The architecture and leakage boundary are summarised in
+Figure~\ref{fig:architecture}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.88,transform shape,every node/.style={font=\scriptsize}]
+\tikzset{box/.style={draw=blue!60!black,rounded corners,fill=blue!4,align=center,minimum width=30mm,minimum height=12mm},flow/.style={-{Latex[length=2mm]},thick,draw=gray!75}}
+\node[box] (design) at (0,0) {Frozen design\\question, metrics, seeds};
+\node[box] (models) at (3.8,1) {Validated models\\GBM, Heston, Bates, regime};
+\node[box] (ledger) at (3.8,-1) {Self-financing ledger\\costs and liquidation};
+\node[box] (strategies) at (7.6,1) {Frozen strategies\\classical, ridge, neural};
+\node[box] (manifest) at (7.6,-1) {Final manifest\\24 untouched environments};
+\node[box] (eval) at (11.4,0) {Paired evaluation\\common paths, 3 seeds};
+\node[box] (evidence) at (15,0) {Evidence\\CVaR, CIs, report};
+\draw[flow] (design) -- (models); \draw[flow] (design) -- (ledger);
+\draw[flow] (models) -- (strategies); \draw[flow] (ledger) -- (manifest);
+\draw[flow] (strategies) -- (eval); \draw[flow] (manifest) -- (eval);
+\draw[flow] (eval) -- (evidence);
+\end{tikzpicture}
+\caption{Research architecture. Design and validation precede strategy freezing; the final stress manifest joins the pipeline only at paired evaluation.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Results}
+Table~\ref{tab:worst} and Figure~\ref{fig:frontier} contain the primary result. Robust
+training lowers worst-environment CVaR from 12.7271 to 10.5461 relative to nominal
+training: $-2.1810$, or $-17.1\%$. The paired difference on the common worst
+environment is $-2.1810$ with cluster interval $[-2.1954,-2.1677]$. Mean-environment
+CVaR rises from 7.2909 to 7.4732: $+0.1822$, or $+2.5\%$.
+
+\begin{figure}[H]
+\centering
+\input{figures/final_frontier.tex}
+\caption{Final mean-versus-worst CVaR frontier. Final evaluation; 24 environments, 3 seeds and 60,000 paths per environment, barrier 120, 63 rebalances, 5-bp one-way costs, and centred hedge-only loss. Lower-left is better.}
+\label{fig:frontier}
+\end{figure}
+
+The robust policy improves 7 of 24 environments and worsens 17. Figure~\ref{fig:family}
+shows why the primary maximum improves despite the average cost: gains are concentrated
+in Bates high-intensity and negative-jump stresses. Robust training does not improve
+mean Heston, low-intensity jump, symmetric-jump, or regime performance. This is a
+redistribution of risk rather than uniform dominance.
+
+\begin{figure}[H]
+\centering
+\input{figures/model_family.tex}
+\caption{Neural CVaR by final model category. Final evaluation with the same primary context as Figure~\ref{fig:frontier}; values are category means.}
+\label{fig:family}
+\end{figure}
+
+In the nominal environment, vanilla delta is best at 3.1294, followed by ridge at
+5.5234, nominal neural at 5.5664, and robust neural at 6.4200. Thus the robust policy
+does not dominate where the nominal diffusion is correct. Tables~\ref{tab:nominal},
+\ref{tab:heston}, and \ref{tab:stresses} separate in-model, held-out Heston, and unseen
+model-family evidence.
+
+At the primary specification, robust mean turnover is 0.9084 versus 1.3566 for nominal
+neural, while mean transaction cost is 0.0453 versus 0.0679. Figure~\ref{fig:cost}
+shows their cost-conditioned turnover/CVaR frontier. At 10 basis points, mean CVaR is
+7.9881 robust versus 8.4988 nominal; at zero cost it is 7.9161 versus 7.7791. These are
+different actions from policies conditioned on the cost input, not one fixed sequence
+with ex-post cost additions.
+
+\begin{figure}[H]
+\centering
+\input{figures/cost_turnover.tex}
+\caption{Turnover-versus-CVaR frontier over 0, 1, 5, and 10-bp costs. Final evaluation; 24 environments, 3 seeds and 60,000 paths per environment, barrier 120, 63 rebalances, and centred hedge-only loss.}
+\label{fig:cost}
+\end{figure}
+
+Near the barrier, robust mean CVaR is 9.1146 versus 8.3835 nominal; far from the
+barrier it is 6.1943 versus 6.3599. On surviving paths it is 7.5773 versus 7.4237.
+Knocked-out-path CVaRs are negative because liquidation and prior hedge gains may leave
+positive centred P\&L: $-9.7822$ robust versus $-10.3772$ nominal. These conditionals
+are descriptive and not selection metrics.
+
+\section{Robustness and limitations}
+Contract robustness is mixed (Table~\ref{tab:contracts}). Barrier and frequency
+changes preserve the disclosed comparison but do not turn a finite environment suite
+into a universal claim. The following limitations are material.
+
+\begin{itemize}
+\item All primary results are generated experiments, not historical market performance.
+\item Parameter ranges are stylised environments rather than a unique market calibration.
+\item The underlying is continuously tradable at the simulated price plus proportional cost; market impact, discrete bid--ask dynamics, funding frictions, and liquidity constraints are omitted.
+\item Variance is observable to the nominal policy although latent in real markets. Latent variance was tested during development and selected for the robust policy, but no noisy-filtering study is included.
+\item Barrier monitoring is discrete and differs from continuously monitored contracts; the classical barrier hedge deliberately uses a continuous formula.
+\item A finite 24-environment stress suite cannot establish robustness to all possible dynamics.
+\item Tail estimates require many paths and retain Monte Carlo uncertainty. Three independent seed clusters give coarse bootstrap intervals.
+\item Neural optimisation is non-convex and sensitive to seeds and training choices. Equal budgets and disclosed failures control, but do not remove, that risk.
+\item Model randomisation shifts risk: it improves the worst jump stresses while worsening most individual environments.
+\item Lower hedge-only CVaR does not imply a profitable option-selling strategy; valuation and hedging loss must remain distinct.
+\end{itemize}
+
+Phase 12 extensions such as Brownian-bridge monitoring, rough volatility, noisy latent
+variance, options as hedge instruments, and autocallables were intentionally omitted.
+They would constitute new studies and must not be folded into the frozen primary
+claim.
+
+\section{Conclusion}
+Within the predeclared finite experiment, Heston-parameter randomisation improves the
+worst observed tail loss of an equal-capacity neural hedge, chiefly by reducing severe
+unseen Bates jump losses. The price is a small deterioration in mean-environment risk
+and weaker performance in most individual environments. Transparent classical
+controls remain superior in the nominal environment. The defensible conclusion is
+therefore narrow: distributional training can trade average efficiency for protection
+against a specific model-family boundary, and that trade-off becomes visible only
+when evaluation uses untouched environments, common paths, explicit costs, and
+absolute as well as relative risk measures.
+
+\clearpage
+\appendix
+\section{Core result tables}
+\input{tables/core_tables.tex}
+
+\section{Reproduction and provenance}
+The release is tagged \texttt{v1.0.0}. The final run identifier is
+\texttt{phase-eleven-final-2026-09-03}. The final evaluation accessed the suite at
+commit \texttt{8a04e3db0c58048c816ccc2463a8089b9da78512}; reporting occurs afterward and
+does not simulate paths or evaluate policies. Reproduce the deterministic CPU checks
+and report with:
+\begin{verbatim}
+uv sync --extra dev
+make reproduce-smoke
+make paper
+\end{verbatim}
+The report command verifies SHA-256 hashes in
+\texttt{reports/final/final\_access.json} before generating any table or figure.
+
+\section{Additional formulas and conventions}
+The terminal seller P\&L is the cash-and-stock wealth after final liquidation minus
+the option payoff. Costs apply at initial establishment, every rebalance, knock-out
+liquidation, and final liquidation. The primary loss is centred within each common
+path population. The independently estimated nominal-Heston premium appears only in
+the secondary valuation-plus-hedging analysis. Positions use current and past state
+only. Neither policy observes future shocks, terminal payoff, future barrier state,
+nor final environment identity.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

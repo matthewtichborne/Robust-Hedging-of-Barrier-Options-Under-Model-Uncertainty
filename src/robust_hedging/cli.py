@@ -15,6 +15,7 @@ from robust_hedging.models.regime_switching import (
     RegimeStateParameters,
     RegimeSwitchingParameters,
 )
+from robust_hedging.reporting.report import build_report
 from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_eight import frozen_development_trials, validate_phase_eight
@@ -123,6 +124,10 @@ def _parser() -> argparse.ArgumentParser:
         "run-final-evaluation", help="perform the one-time frozen Phase 11 evaluation"
     )
     phase_eleven.add_argument("--unlock-final-suite", action="store_true")
+    report = subparsers.add_parser(
+        "build-report", help="build Phase 13 assets from immutable final artifacts"
+    )
+    report.add_argument("--no-compile", action="store_true")
     return parser
 
 
@@ -379,6 +384,14 @@ def main() -> None:
             raise SystemExit("final evaluation requires --unlock-final-suite")
         results = run_frozen_final_evaluation(Path.cwd())
         print(json.dumps(results["headline"], indent=2, sort_keys=True))
+    elif args.command == "build-report":
+        print(
+            json.dumps(
+                build_report(Path.cwd(), compile_pdf=not args.no_compile),
+                indent=2,
+                sort_keys=True,
+            )
+        )
 
 
 if __name__ == "__main__":

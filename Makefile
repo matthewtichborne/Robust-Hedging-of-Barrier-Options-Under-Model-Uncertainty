@@ -1,4 +1,4 @@
-.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two validate-heston validate-bates validate-regime validate-minimum-variance validate-nominal-neural validate-robust-neural run-development-study reproduce-smoke
+.PHONY: test lint typecheck validate-gbm validate-phase-one validate-phase-two validate-heston validate-bates validate-regime validate-minimum-variance validate-nominal-neural validate-robust-neural run-development-study reproduce-smoke paper
 
 test:
 	.venv/bin/python -m pytest
@@ -42,3 +42,6 @@ run-development-study:
 
 reproduce-smoke:
 	./scripts/reproduce.sh
+
+paper:
+	.venv/bin/robust-hedging build-report

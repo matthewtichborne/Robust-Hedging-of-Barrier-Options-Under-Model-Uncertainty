@@ -1,0 +1,150 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Generator parameters and validation evidence.}
+\label{tab:validation}
+\resizebox{\linewidth}{!}{\begin{tabular}{llll}
+\toprule
+Component & Paths/seeds & Steps & Evidence \\ \midrule
+GBM exact lognormal & 100,000 / 1 & 21 & Call error -0.951 SE; pass \\
+Barrier BS oracle & 30,000 / 1 & 63 & Price diff. $8.88\times10^{-15}$; pass \\
+Heston QE-M & 30,000 / 1 & 21/63/252 & Martingale and Fourier checks; pass \\
+Bates QE-M+jumps & 30,000 / 1 & 63 & Poisson, martingale, Fourier checks; pass \\
+Regime switching & 30,000 / 1 & 63 & Transitions, occupancy, martingale; pass \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Development validation; rows state paths/seeds and steps. Cost and premium are not applicable to generator tests. Full tolerances and seeded outputs are in the validation summary.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Strategy definitions and parameter counts.}
+\label{tab:strategies}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrl}
+\toprule
+Strategy & Parameters & Definition \\ \midrule
+No hedge & 0 & Zero stock position \\
+Vanilla BS delta & 0 & Analytic European delta, $\sigma=20\%$ \\
+Barrier BS delta & 0 & Continuous up-and-out delta, $\sigma=20\%$ \\
+Ridge minimum variance & 189 & 63 date-specific linear coefficients \\
+Nominal neural & 1,377 & Two 32-unit SiLU layers; variance observed \\
+Robust neural & 1,377 & Equal architecture; latent variance; $\beta=2$ \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Nominal-environment performance.}
+\label{tab:nominal}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrr}
+\toprule
+Strategy & CVaR95 & RMSE & Turnover \\ \midrule
+No hedge & 11.4906 & 4.5284 & 0.0000 \\
+Vanilla BS delta & 3.1294 & 2.2674 & 3.3886 \\
+Continuous BS barrier delta & 7.6681 & 2.2949 & 3.1289 \\
+Ridge minimum variance & 5.5234 & 1.9147 & 4.9604 \\
+Nominal neural & 5.5664 & 2.6353 & 1.2986 \\
+Robust neural & 6.4200 & 2.7826 & 0.8786 \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Held-out Heston mean CVaR95 by category.}
+\label{tab:heston}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrr}
+\toprule
+Strategy & Interpolation & Corners & Extrapolation \\ \midrule
+No hedge & 12.4323 & 10.3072 & 12.9857 \\
+Vanilla BS delta & 6.0677 & 6.0388 & 6.9089 \\
+Continuous BS barrier delta & 6.7417 & 6.6098 & 7.8897 \\
+Ridge minimum variance & 6.5878 & 8.7340 & 9.1271 \\
+Nominal neural & 6.8763 & 6.4334 & 7.1451 \\
+Robust neural & 7.4336 & 6.6052 & 7.5894 \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Unseen Bates and regime-switching mean CVaR95.}
+\label{tab:stresses}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrr}
+\toprule
+Strategy & Bates & Regime \\ \midrule
+No hedge & 12.6659 & 11.9444 \\
+Vanilla BS delta & 14.2673 & 4.9497 \\
+Continuous BS barrier delta & 11.0675 & 8.7269 \\
+Ridge minimum variance & 11.7544 & 8.5638 \\
+Nominal neural & 9.0393 & 6.0803 \\
+Robust neural & 8.4371 & 6.8409 \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Mean and worst-environment CVaR95 with cluster intervals.}
+\label{tab:worst}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrl}
+\toprule
+Strategy & Mean & Worst & Worst 95\% CI \\ \midrule
+No hedge & 12.1179 & 14.2173 & [14.2037, 14.2388] \\
+Vanilla BS delta & 8.2859 & 21.1630 & [21.1340, 21.2126] \\
+Continuous BS barrier delta & 8.5422 & 15.1082 & [14.9704, 15.2587] \\
+Ridge minimum variance & 9.1606 & 16.5271 & [16.3734, 16.7395] \\
+Nominal neural & 7.2909 & 12.7271 & [12.7079, 12.7434] \\
+Robust neural & 7.4732 & 10.5461 & [10.5346, 10.5634] \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample. Worst intervals propagate the environment maximum over 2,000 seed-cluster bootstrap resamples.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Transaction costs and turnover.}
+\label{tab:costs}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrr}
+\toprule
+Strategy & Mean turnover & Mean cost \\ \midrule
+No hedge & 0.0000 & 0.0000 \\
+Vanilla BS delta & 3.4567 & 0.1748 \\
+Continuous BS barrier delta & 3.6661 & 0.1928 \\
+Ridge minimum variance & 6.5672 & 0.3300 \\
+Nominal neural & 1.3566 & 0.0679 \\
+Robust neural & 0.9084 & 0.0453 \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; 63 rebalances; barrier 120; hedge-only loss centred by each shared payoff sample.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Robustness by monitoring frequency and barrier specification.}
+\label{tab:contracts}
+\resizebox{\linewidth}{!}{\begin{tabular}{rrrr}
+\toprule
+Barrier & Rebalances & Nominal & Robust \\ \midrule
+115 & 21 & 7.2261 & 7.1037 \\
+115 & 63 & 7.1935 & 7.0767 \\
+120 & 21 & 7.3462 & 7.5556 \\
+120 & 63 & 7.2909 & 7.4732 \\
+130 & 21 & 8.4084 & 8.9326 \\
+130 & 63 & 8.3355 & 8.8301 \\
+\bottomrule
+\end{tabular}}
+\parbox{0.96\linewidth}{\footnotesize \textit{Context:} Final; 24 held-out environments; 3 independent seeds and 60,000 paths per environment; 5-bp one-way cost; hedge-only loss centred by each shared payoff sample. Monitoring frequency and barrier are shown by row.}
+\end{table}

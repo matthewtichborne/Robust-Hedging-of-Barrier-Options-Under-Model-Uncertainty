@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  phase-zero:
+  research-suite:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,3 +28,4 @@ jobs:
       - run: robust-hedging validate-nominal-neural --training-paths 2048 --evaluation-paths 5000 --steps 21 --updates 120
       - run: robust-hedging validate-robust-neural --evaluation-paths 5000 --steps 21 --updates 120
       - run: robust-hedging run-development-study --training-paths-per-environment 256 --minibatch-per-environment 64 --evaluation-paths 2000
+      - run: robust-hedging build-report --no-compile
