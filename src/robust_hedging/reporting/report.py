@@ -115,10 +115,16 @@ def _latex_table(headers: list[str], rows: list[list[str]], widths: str) -> str:
 
 def _table_block(label: str, caption: str, context: str, tabular: str) -> str:
     return (
-        "\\begin{table}[htbp]\n\\centering\n\\small\n"
+        "\\begin{table}[H]\n\\centering\n"
+        "\\captionsetup{font=small,skip=4pt}\n"
         f"\\caption{{{caption}}}\n\\label{{tab:{label}}}\n"
-        f"\\resizebox{{\\linewidth}}{{!}}{{{tabular}}}\n"
+        "\\begingroup\n\\small\n"
+        "\\renewcommand{\\arraystretch}{1.12}\n"
+        "\\setlength{\\tabcolsep}{5pt}\n"
+        f"\\begin{{adjustbox}}{{max width=\\linewidth,center}}\n{tabular}\n"
+        "\\end{adjustbox}\n\\par\\smallskip\n"
         f"\\parbox{{0.96\\linewidth}}{{\\footnotesize \\textit{{Context:}} {context}}}\n"
+        "\\endgroup\n"
         "\\end{table}\n"
     )
 

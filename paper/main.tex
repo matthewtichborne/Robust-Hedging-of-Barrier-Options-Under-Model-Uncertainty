@@ -6,6 +6,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{caption}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{natbib}
@@ -286,7 +288,10 @@ absolute as well as relative risk measures.
 \clearpage
 \appendix
 \section{Core result tables}
+\begingroup
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
 \input{tables/core_tables.tex}
+\endgroup
 
 \section{Reproduction and provenance}
 The release is tagged \texttt{v1.0.0}. The final run identifier is
