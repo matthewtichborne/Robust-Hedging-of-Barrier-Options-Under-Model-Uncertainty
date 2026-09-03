@@ -283,3 +283,16 @@
   follow-up trials.
 - Kept confirmation and final stress data out of scope. Phase 8 selections will be
   treated only as candidate inputs to Phase 9.
+
+## 2026-09-03 — Phase 8 validation result
+
+- All ten frozen trials completed with finite metrics; no run failed or was excluded.
+- Worst-development-CVaR comparisons selected the 64-unit architecture, direct form,
+  latent variance, beta 2, learning rate 0.001, 120 updates, zero-cost training, and
+  63 rebalancing steps.
+- Evaluation remained at the frozen central 5-bp cost. The cost selection concerns
+  the training assumption and does not change that reporting convention.
+- Recorded the full table, including the residual policy's poor Bates tail and all
+  non-selected outcomes. The marginal selections have not been tested jointly and
+  are not confirmation evidence.
+- No confirmation or final stress suite was created or inspected.

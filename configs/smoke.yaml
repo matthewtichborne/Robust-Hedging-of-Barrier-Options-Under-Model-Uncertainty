@@ -61,3 +61,12 @@ phase_seven:
   paths_per_environment: 512
   beta: 1.0
   model_seeds: [20261111, 20261112, 20261113]
+phase_eight:
+  trials: 10
+  training_environments: 4
+  paths_per_training_environment: 256
+  minibatch_per_environment: 64
+  evaluation_paths: 2000
+  evaluation_cost_rate: 0.0005
+  model_seed: 20261211
+  environment_sampler_seed: 20261201

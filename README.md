@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 7 complete
+## Current status: Phase 8 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -34,6 +34,9 @@ GBM/Black--Scholes validation laboratory:
   self-financing 95% CVaR, with deterministic checkpoints and multi-seed validation;
 - an equal-capacity, equal-path-budget Heston-parameter-randomized policy using a
   smooth worst-environment CVaR objective;
+- a bounded ten-trial, one-factor-at-a-time development study covering architecture,
+  policy form, variance observability, robust temperature, optimisation, cost
+  assumption, and rebalance frequency, with every outcome retained;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
@@ -53,7 +56,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce through Phase 7
+## Reproduce through Phase 8
 
 ```bash
 make test
@@ -68,6 +71,7 @@ make validate-regime
 make validate-minimum-variance
 make validate-nominal-neural
 make validate-robust-neural
+make run-development-study
 ```
 
 Or run the complete CPU-only check:
@@ -108,6 +112,8 @@ of scope for these incremental phases.
 - [`docs/phase_seven_validation.md`](docs/phase_seven_validation.md) freezes and reports
   Heston environment sampling, equal-compute robust training, and paired development
   comparisons.
+- [`docs/phase_eight_validation.md`](docs/phase_eight_validation.md) freezes and reports
+  the complete bounded development grid and its marginal selections.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.
