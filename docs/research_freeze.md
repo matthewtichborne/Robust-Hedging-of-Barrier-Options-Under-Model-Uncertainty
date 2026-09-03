@@ -1,8 +1,8 @@
 # Research freeze
 
-Status: candidate protocol frozen before confirmation on 2026-09-03. The selected
-checkpoint fields are populated only from the one-time Phase 9 audit. No final stress
-manifest or final path is generated or inspected by this freeze.
+Status: frozen on 2026-09-03 after the precommitted one-time confirmation protocol.
+The selected checkpoint fields were populated mechanically from its audit. No final
+stress manifest or final path was generated or inspected by this freeze.
 
 ## Question, estimand, and contract scope
 
@@ -65,6 +65,12 @@ The robust checkpoint is selected from the three frozen candidates in
 CVaR, then mean confirmation CVaR, then candidate ID. No composite score is used.
 Confirmation cannot add candidates or trigger tuning. A clearly unstable composition
 may be rejected only by this predeclared comparison with the simplified candidate.
+
+The one-time confirmation selected `simplified_latent_beta2`: a direct 32-by-32
+network with latent variance, beta 2, learning rate 0.002, 120 updates, 5-bp training,
+and 21 training steps. Its checkpoint SHA-256 is
+`7758ce1764a295d1df566986781c8b17b240c6d4d890ca19a6a44293f706a8d6`. The complete
+selection record is immutable in `reports/confirmation/phase_nine.json`.
 
 ## Costs, objectives, and budgets
 

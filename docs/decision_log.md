@@ -311,3 +311,17 @@
   `configs/final_experiment.yaml`.
 - Committed the confirmation implementation before access. No confirmation path had
   been simulated and no final manifest or final path existed at this point.
+
+## 2026-09-03 — Phase 9 one-time confirmation result
+
+- Accessed confirmation once at clean commit `c5745fc`; the audit now prevents a
+  second execution and retains all 36 scenario results.
+- The baseline, full marginal composition, and simplified candidate had worst 95%
+  CVaRs of 8.3930, 7.9428, and 7.8554 respectively. The simplified latent-variance,
+  beta-2 policy won the frozen worst-risk rule.
+- The baseline had better mean CVaR than the selected policy. This trade-off is
+  retained rather than changing the criterion after seeing confirmation.
+- Froze the selected 1,377-parameter checkpoint and SHA-256. The full composition's
+  extra width, lower learning rate, zero-cost training, and 63-step training were
+  removed through the predeclared simplified candidate, not a new trial.
+- No final stress manifest or final path was generated or inspected.

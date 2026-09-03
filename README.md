@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 8 complete
+## Current status: Phase 9 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -37,12 +37,15 @@ GBM/Black--Scholes validation laboratory:
 - a bounded ten-trial, one-factor-at-a-time development study covering architecture,
   policy form, variance observability, robust temperature, optimisation, cost
   assumption, and rebalance frequency, with every outcome retained;
+- a one-time audited confirmation across new Heston, Bates, regime, cost, and
+  frequency scenarios, followed by an immutable selected checkpoint and complete
+  research freeze;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-All reported neural results are development diagnostics. Confirmation selection and
-the final stress suite have not been created or inspected.
+The selected robust checkpoint is based on the single disclosed confirmation run.
+The final stress suite has not been generated or inspected.
 
 ## Set up
 
@@ -56,7 +59,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce through Phase 8
+## Reproduce through Phase 9
 
 ```bash
 make test
@@ -83,6 +86,10 @@ make reproduce-smoke
 The frozen smoke inputs are recorded in `configs/smoke.yaml`; each CLI command receives
 the same values explicitly while a validated general configuration loader remains out
 of scope for these incremental phases.
+
+The one-time Phase 9 confirmation is deliberately excluded from the repeatable smoke
+workflow. Its complete audited output and checkpoints are committed; rerunning
+`confirm-phase-nine` is refused to preserve the holdout boundary.
 
 ## Methodology
 
@@ -114,6 +121,11 @@ of scope for these incremental phases.
   comparisons.
 - [`docs/phase_eight_validation.md`](docs/phase_eight_validation.md) freezes and reports
   the complete bounded development grid and its marginal selections.
+- [`docs/phase_nine_validation.md`](docs/phase_nine_validation.md) reports the audited
+  one-time confirmation and selected checkpoint.
+- [`docs/research_freeze.md`](docs/research_freeze.md) and
+  [`configs/final_experiment.yaml`](configs/final_experiment.yaml) freeze the complete
+  downstream research design before final-suite generation.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

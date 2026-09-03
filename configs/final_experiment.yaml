@@ -1,5 +1,5 @@
 phase: 9
-status: pre_confirmation_research_freeze
+status: research_frozen_after_one_time_confirmation
 provenance:
   confirmation_implementation_commit: 39344434ea45c0b44ffb860976a3b58594369de2
   dependency_lock_sha256: d4995589904c2f2ae37008660ee74451809da5b759a21ae9f6b2a5b8f3425cd5
@@ -66,9 +66,24 @@ nominal_policy:
 robust_policy:
   candidate_config: configs/confirmation.yaml
   checkpoint_rule: minimum_worst_confirmation_cvar_then_mean_then_id
-  selected_candidate_id: pending_confirmation
-  selected_checkpoint_file: pending_confirmation
-  selected_checkpoint_sha256: pending_confirmation
+  selected_candidate_id: simplified_latent_beta2
+  selected_checkpoint_file: artifacts/phase_nine_candidates/simplified_latent_beta2.pt
+  selected_checkpoint_sha256: 7758ce1764a295d1df566986781c8b17b240c6d4d890ca19a6a44293f706a8d6
+  architecture: [32, 32]
+  policy_form: direct
+  variance_observable: false
+  robust_beta: 2.0
+  optimizer: adam
+  learning_rate: 0.002
+  updates: 120
+  training_cost_rate: 0.0005
+  training_steps: 21
+  training_environments: 4
+  stored_paths_per_environment: 512
+  minibatch_per_environment: 128
+  model_seed: 20261311
+  sampler_seed: 20261301
+  training_path_seeds: [20261321, 20261322, 20261323, 20261324]
 evaluation:
   primary_rebalance_steps: 63
   alternative_rebalance_steps: 21
@@ -137,3 +152,12 @@ access_control:
   audit_required: true
   final_manifest_generated: false
   final_paths_accessed: false
+confirmation_record:
+  status: completed
+  access_commit: c5745fc48a691e218b9e5e474e340d17e07e8d07
+  audit_file: reports/confirmation/phase_nine.json
+  candidate_count: 3
+  scenarios_per_candidate: 12
+  paths_per_scenario: 5000
+  selected_worst_cvar_95: 7.855418448429184
+  selected_mean_cvar_95: 7.281050359743683

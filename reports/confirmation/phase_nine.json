@@ -1,0 +1,418 @@
+{
+  "configuration_sha256": "8cdf431c6a00da90a5b9442c564511456c80134c7ea1d2db017b5d35cd4f31bf",
+  "dependency_lock_sha256": "d4995589904c2f2ae37008660ee74451809da5b759a21ae9f6b2a5b8f3425cd5",
+  "device": "cpu",
+  "dirty_worktree_before_access": false,
+  "git_commit": "c5745fc48a691e218b9e5e474e340d17e07e8d07",
+  "precision": "torch.float32 policy / numpy.float64 simulation",
+  "report": {
+    "candidate_count": 3,
+    "candidates": [
+      {
+        "checkpoint_file": "baseline.pt",
+        "checkpoint_sha256": "5f080c947796578755b3ef018863a3144f6a7f7bcc12bc4e7600e743f3ea5d2c",
+        "final_training_objective": 7.910610198974609,
+        "initial_training_objective": 13.256766319274902,
+        "mean_confirmation_cvar_95": 7.016479239995736,
+        "parameter_count": 1377,
+        "scenarios": [
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 6.857276979195644,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.04768211767077446,
+            "mean_turnover": 0.9564064741134644,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 6.176826524544522,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.11358121037483215,
+            "mean_turnover": 1.138492226600647,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 6.835694026187122,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.05831264704465866,
+            "mean_turnover": 1.178828239440918,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 6.134629243873505,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.13597379624843597,
+            "mean_turnover": 1.3730714321136475,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.288275711089966,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.0466395765542984,
+            "mean_turnover": 0.93572598695755,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 8.392971808216961,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.11130011081695557,
+            "mean_turnover": 1.1160979270935059,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.089483093930431,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.05552998185157776,
+            "mean_turnover": 1.1185413599014282,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 8.12908140691628,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.12992416322231293,
+            "mean_turnover": 1.3076066970825195,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.441624514135231,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.04653866961598396,
+            "mean_turnover": 0.9329560399055481,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 6.587415092969795,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.11118830740451813,
+            "mean_turnover": 1.1139283180236816,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 6.9169253049143755,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.05551553890109062,
+            "mean_turnover": 1.1195615530014038,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 6.3475471739749985,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.1300649642944336,
+            "mean_turnover": 1.3104039430618286,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          }
+        ],
+        "specification": {
+          "beta": 1.0,
+          "candidate_id": "baseline",
+          "hidden_layers": 2,
+          "hidden_width": 32,
+          "learning_rate": 0.002,
+          "position_bound": 2.0,
+          "residual": false,
+          "training_cost_rate": 0.0005,
+          "training_steps": 21,
+          "updates": 120,
+          "variance_observable": true
+        },
+        "worst_confirmation_cvar_95": 8.392971808216961
+      },
+      {
+        "checkpoint_file": "full_marginal_composition.pt",
+        "checkpoint_sha256": "5278c29f9f46f6ca202d9a93ef9efca6ac84ffbec19bcdf438448d25a6952e79",
+        "final_training_objective": 7.7204813957214355,
+        "initial_training_objective": 13.25480842590332,
+        "mean_confirmation_cvar_95": 7.429059740081726,
+        "parameter_count": 4801,
+        "scenarios": [
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 6.915379115784786,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.04294220730662346,
+            "mean_turnover": 0.8579154014587402,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.012307558401647,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.08963759988546371,
+            "mean_turnover": 0.8953023552894592,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.085438428172077,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.0473051443696022,
+            "mean_turnover": 0.9490325450897217,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.22692419333287,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.09867529571056366,
+            "mean_turnover": 0.9897125959396362,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.670339187302912,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.042840149253606796,
+            "mean_turnover": 0.856283962726593,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.9428161510908275,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.08943883329629898,
+            "mean_turnover": 0.8937468528747559,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.550997779663815,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.04699387028813362,
+            "mean_turnover": 0.9403848648071289,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.848223387957569,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.09803886711597443,
+            "mean_turnover": 0.9808302521705627,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.523419465676722,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.04266741871833801,
+            "mean_turnover": 0.8528733253479004,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.639480286860371,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.0890449732542038,
+            "mean_turnover": 0.8898668885231018,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.273946414430778,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.04687000438570976,
+            "mean_turnover": 0.9399659037590027,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.459444912306341,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.09775589406490326,
+            "mean_turnover": 0.9801490306854248,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          }
+        ],
+        "specification": {
+          "beta": 2.0,
+          "candidate_id": "full_marginal_composition",
+          "hidden_layers": 2,
+          "hidden_width": 64,
+          "learning_rate": 0.001,
+          "position_bound": 2.0,
+          "residual": false,
+          "training_cost_rate": 0.0,
+          "training_steps": 63,
+          "updates": 120,
+          "variance_observable": false
+        },
+        "worst_confirmation_cvar_95": 7.9428161510908275
+      },
+      {
+        "checkpoint_file": "simplified_latent_beta2.pt",
+        "checkpoint_sha256": "7758ce1764a295d1df566986781c8b17b240c6d4d890ca19a6a44293f706a8d6",
+        "final_training_objective": 7.972609996795654,
+        "initial_training_objective": 13.568832397460938,
+        "mean_confirmation_cvar_95": 7.281050359743683,
+        "parameter_count": 1377,
+        "scenarios": [
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 6.949362485057329,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.039531074464321136,
+            "mean_turnover": 0.7897279262542725,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 6.873808372543152,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.09248937666416168,
+            "mean_turnover": 0.9238808751106262,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.033085331023927,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.044727932661771774,
+            "mean_turnover": 0.8976471424102783,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.079378304728474,
+            "environment_id": "confirmation_heston",
+            "mean_transaction_cost": 0.10316870361566544,
+            "mean_turnover": 1.0349146127700806,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.239925753072914,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.039227984845638275,
+            "mean_turnover": 0.7841418981552124,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.855418448429184,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.09182427078485489,
+            "mean_turnover": 0.9178414344787598,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.1323058899655285,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.04411172866821289,
+            "mean_turnover": 0.883126974105835,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.746351612516609,
+            "environment_id": "confirmation_bates",
+            "mean_transaction_cost": 0.10186870396137238,
+            "mean_turnover": 1.0195327997207642,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.480601584293928,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.039298489689826965,
+            "mean_turnover": 0.7851879596710205,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.514894483573883,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.09201741218566895,
+            "mean_turnover": 0.919319748878479,
+            "n_steps": 21,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.0005,
+            "cvar_95": 7.109068807852696,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.04424385353922844,
+            "mean_turnover": 0.887266218662262,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          },
+          {
+            "cost_rate": 0.001,
+            "cvar_95": 7.358403243866575,
+            "environment_id": "confirmation_regime",
+            "mean_transaction_cost": 0.10216581076383591,
+            "mean_turnover": 1.0241066217422485,
+            "n_steps": 63,
+            "saturation_rate": 0.0
+          }
+        ],
+        "specification": {
+          "beta": 2.0,
+          "candidate_id": "simplified_latent_beta2",
+          "hidden_layers": 2,
+          "hidden_width": 32,
+          "learning_rate": 0.002,
+          "position_bound": 2.0,
+          "residual": false,
+          "training_cost_rate": 0.0005,
+          "training_steps": 21,
+          "updates": 120,
+          "variance_observable": false
+        },
+        "worst_confirmation_cvar_95": 7.855418448429184
+      }
+    ],
+    "passed": true,
+    "scenario_count_per_candidate": 12,
+    "seed_sets_are_disjoint": true,
+    "selected_candidate_id": "simplified_latent_beta2",
+    "selected_checkpoint_file": "simplified_latent_beta2.pt",
+    "selected_checkpoint_sha256": "7758ce1764a295d1df566986781c8b17b240c6d4d890ca19a6a44293f706a8d6"
+  },
+  "run_id": "phase-nine-confirmation-2026-09-03",
+  "status": "completed",
+  "timestamp_utc": "2026-09-03T11:35:45.679934+00:00"
+}
