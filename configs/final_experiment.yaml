@@ -63,6 +63,8 @@ nominal_policy:
   model_seed: 20261611
   path_seed: 20261601
   checkpoint_rule: fixed_no_confirmation_selection
+  checkpoint_file: artifacts/phase_eleven/nominal_neural.pt
+  checkpoint_sha256: e7a3f6026503ecdb4ad8021dc9e0bbe28c05d035834a8f1d93f73d5e7aa14e3e
 nominal_premium:
   convention: independent_nominal_heston_monte_carlo
   paths: 200000
@@ -73,6 +75,11 @@ minimum_variance_policy:
   training_seed: 20260906
   fit_separately_by_barrier_and_frequency: true
   selection_reused_from_phase_five: true
+  coefficients_directory: artifacts/phase_eleven
+strategy_preparation:
+  audit_file: reports/final_strategy_preparation.json
+  final_manifest_accessed: false
+  final_paths_simulated: false
 robust_policy:
   candidate_config: configs/confirmation.yaml
   checkpoint_rule: minimum_worst_confirmation_cvar_then_mean_then_id

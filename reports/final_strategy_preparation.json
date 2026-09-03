@@ -1,0 +1,26 @@
+{
+  "final_manifest_accessed": false,
+  "final_paths_simulated": false,
+  "minimum_variance_files": {
+    "minimum_variance_h115_n21.npy": "05c864d410e7643f340dc47975e9a08ccf193282120eb82be59e8291f0e7e9a7",
+    "minimum_variance_h115_n63.npy": "b26ddbf137bae43ddf62ac73b15fb2dbd00dcbe9c4dfb72f33791625cc4b92f1",
+    "minimum_variance_h120_n21.npy": "bc686c6567fa8292864bc44d9f9c67264beea7d97adadc05138011539d205e64",
+    "minimum_variance_h120_n63.npy": "1511467fa5f719609e52b1cdcfaeb49e77cad2eace5b42316833de2c4d61899a",
+    "minimum_variance_h130_n21.npy": "dfadb203326328434ea4eaa0646a5a76a4003fe894b13af7d88e35dc2d3b043c",
+    "minimum_variance_h130_n63.npy": "13834d6536956cffe5154c2c685c6571281d2e2d10e7f02a53284303e8534a44"
+  },
+  "nominal_checkpoint": "nominal_neural.pt",
+  "nominal_checkpoint_sha256": "e7a3f6026503ecdb4ad8021dc9e0bbe28c05d035834a8f1d93f73d5e7aa14e3e",
+  "nominal_premiums": {
+    "h115_n21": 3.07253784592026,
+    "h115_n63": 3.014450478849872,
+    "h120_n21": 3.599298011624083,
+    "h120_n63": 3.57851747951896,
+    "h130_n21": 3.7657742112091905,
+    "h130_n63": 3.761446785131721
+  },
+  "nominal_premiums_file": "nominal_premiums.json",
+  "nominal_premiums_sha256": "b596c28c6ef82366a49c4f76f4e0b1fed55061a52a0516ca5e9f1cfc11af7e3b",
+  "nominal_training_final_cvar": 5.702116012573242,
+  "nominal_training_initial_cvar": 11.813207626342773
+}
