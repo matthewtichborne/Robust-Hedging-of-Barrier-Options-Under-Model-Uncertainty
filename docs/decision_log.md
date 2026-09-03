@@ -363,3 +363,18 @@
   three-cluster resolution must be disclosed.
 - The complete 144-row-per-environment schema passed on an alternate-seed fixture.
   No committed final manifest was loaded and no final path was simulated.
+
+## 2026-09-03 — Phase 11 final result
+
+- Unlocked final data once at clean commit `8a04e3d`; manifest and selected-checkpoint
+  hashes matched. Generated 3,456 complete metric rows and 120 paired comparisons.
+- At barrier 120, 63 rebalances, and 5 bps, robust neural reduced worst-environment
+  CVaR from 12.7271 to 10.5461 (17.1%) versus nominal neural, but worsened mean CVaR
+  from 7.2909 to 7.4732 (2.5%).
+- Robust improved 7 of 24 environments, concentrated in high-intensity and negative-
+  jump Bates stresses, while nominal neural was better in the other 17.
+- Robust reduced primary mean turnover and transaction cost by about one third. It
+  worsened near-barrier and nominal-environment CVaR, which are retained as important
+  limitations.
+- No candidate, checkpoint, environment, threshold, or inference rule was changed
+  after final access.

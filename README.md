@@ -4,7 +4,7 @@ This repository is a reproducible simulation study of whether training across a
 controlled distribution of stochastic-volatility environments reduces worst-case
 hedging loss and 95% CVaR under model misspecification.
 
-## Current status: Phase 10 complete
+## Current status: Phase 11 complete
 
 The repository currently contains the research/accounting foundation and the complete
 GBM/Black--Scholes validation laboratory:
@@ -42,13 +42,14 @@ GBM/Black--Scholes validation laboratory:
   research freeze;
 - an immutable 24-environment final stress manifest generated after the research
   freeze, with explicit access control and no path or policy evaluation;
+- a one-time audited final evaluation with 3,456 complete metric rows, paired
+  seed-cluster intervals, cost/turnover analysis, and barrier/knockout conditionals;
 - explicit self-financing stock/cash accounting;
 - proportional costs on initial establishment, rebalances, and liquidation;
 - deterministic accounting fixtures and a reproducible GBM/vanilla smoke validation.
 
-The selected robust checkpoint is based on the single disclosed confirmation run.
-The exact final stress parameters are now committed, but no final stochastic path or
-policy result has been generated or inspected.
+The selected robust checkpoint is based on the single disclosed confirmation run. The
+final evaluation is complete and immutable; no post-final tuning is permitted.
 
 ## Set up
 
@@ -62,7 +63,7 @@ Dependencies are pinned in `uv.lock`. If `uv` is unavailable, the equivalent fal
 is `python3.12 -m venv .venv` followed by
 `.venv/bin/python -m pip install -e '.[dev]'`.
 
-## Reproduce through Phase 10
+## Reproduce through Phase 11
 
 ```bash
 make test
@@ -95,6 +96,8 @@ workflow. Its complete audited output and checkpoints are committed; rerunning
 `confirm-phase-nine` is refused to preserve the holdout boundary.
 Phase 10 manifest generation is likewise one-time and excluded; deterministic
 alternate-seed generator tests and the committed audit provide repeatable validation.
+The Phase 11 final access is also excluded. Its complete hashed outputs are committed,
+while alternate-seed end-to-end tests validate the evaluation schema.
 
 ## Methodology
 
@@ -133,6 +136,8 @@ alternate-seed generator tests and the committed audit provide repeatable valida
   downstream research design before final-suite generation.
 - [`docs/phase_ten_validation.md`](docs/phase_ten_validation.md) records immutable
   manifest generation and structural validation without policy evaluation.
+- [`docs/phase_eleven_results.md`](docs/phase_eleven_results.md) reports the frozen
+  final frontier, paired comparisons, costs, turnover, and conditional results.
 - [`docs/decision_log.md`](docs/decision_log.md) records methodological decisions.
 
 The project is a synthetic research experiment, not a historical or live-trading claim.

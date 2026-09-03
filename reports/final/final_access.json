@@ -1,0 +1,17 @@
+{
+  "dirty_worktree_before_access": false,
+  "final_experiment_sha256": "3b8f4fd65c19aa4f3d4e867f606a58b0c27c2909e27ae4f5c92845c986c5df60",
+  "git_commit": "8a04e3db0c58048c816ccc2463a8089b9da78512",
+  "manifest_sha256": "9fc4958725496709bc6304ee3b384313e137b54204a4da61675eb7cac5d84b92",
+  "metric_row_count": 3456,
+  "output_sha256": {
+    "headline.json": "dc41837b062210d1ad87bedd4fdec6912292e0f7fd3363066b2c8acb3931553e",
+    "metrics.json": "cbef14b4d8e7a49e001c9524ba786620458d54cf112d25984110addaf562ffc5",
+    "paired_comparisons.json": "68e5dfe48ccc4352046f28884e78de28fe451b7a92220c9ba0a9afc8f24840f6"
+  },
+  "paired_comparison_count": 120,
+  "run_id": "phase-eleven-final-2026-09-03",
+  "selected_checkpoint_sha256": "7758ce1764a295d1df566986781c8b17b240c6d4d890ca19a6a44293f706a8d6",
+  "status": "completed",
+  "timestamp_utc": "2026-09-03T12:15:23.525453+00:00"
+}

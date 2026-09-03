@@ -1,5 +1,5 @@
-phase: 10
-status: final_manifest_committed_before_evaluation
+phase: 11
+status: final_evaluation_complete_no_post_final_tuning
 provenance:
   confirmation_implementation_commit: 39344434ea45c0b44ffb860976a3b58594369de2
   dependency_lock_sha256: d4995589904c2f2ae37008660ee74451809da5b759a21ae9f6b2a5b8f3425cd5
@@ -208,7 +208,7 @@ access_control:
   final_manifest_generated: true
   final_manifest_file: configs/final_stress_manifest.yaml
   final_manifest_sha256: 9fc4958725496709bc6304ee3b384313e137b54204a4da61675eb7cac5d84b92
-  final_paths_accessed: false
+  final_paths_accessed: true
 confirmation_record:
   status: completed
   access_commit: c5745fc48a691e218b9e5e474e340d17e07e8d07
@@ -225,3 +225,16 @@ final_manifest_record:
   future_path_seed_count: 72
   path_simulation_performed: false
   policy_evaluation_performed: false
+final_evaluation_record:
+  access_commit: 8a04e3db0c58048c816ccc2463a8089b9da78512
+  audit_file: reports/final/final_access.json
+  metrics_file: reports/final/metrics.json
+  paired_comparisons_file: reports/final/paired_comparisons.json
+  headline_file: reports/final/headline.json
+  metric_row_count: 3456
+  paired_comparison_count: 120
+  post_final_tuning: false
+  primary_robust_worst_cvar_95: 10.546066481306562
+  primary_nominal_worst_cvar_95: 12.72708285756803
+  primary_robust_mean_cvar_95: 7.473171051508099
+  primary_nominal_mean_cvar_95: 7.290922708409897
