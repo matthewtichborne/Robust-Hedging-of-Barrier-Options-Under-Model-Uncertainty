@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 from robust_hedging.derivatives.contracts import UpAndOutCall
 from robust_hedging.models.bates import BatesParameters
@@ -15,6 +16,7 @@ from robust_hedging.validation.bates import validate_bates
 from robust_hedging.validation.gbm_reference import validate_gbm_reference
 from robust_hedging.validation.phase_eight import frozen_development_trials, validate_phase_eight
 from robust_hedging.validation.phase_five import validate_phase_five
+from robust_hedging.validation.phase_nine import run_frozen_phase_nine
 from robust_hedging.validation.phase_one import validate_phase_one
 from robust_hedging.validation.phase_seven import validate_phase_seven
 from robust_hedging.validation.phase_six import validate_phase_six
@@ -103,6 +105,10 @@ def _parser() -> argparse.ArgumentParser:
     phase_eight.add_argument("--training-paths-per-environment", type=int, default=256)
     phase_eight.add_argument("--minibatch-per-environment", type=int, default=64)
     phase_eight.add_argument("--evaluation-paths", type=int, default=2000)
+    phase_nine = subparsers.add_parser(
+        "confirm-phase-nine", help="perform the one-time frozen Phase 9 confirmation"
+    )
+    phase_nine.add_argument("--acknowledge-one-time-use", action="store_true")
     return parser
 
 
@@ -328,6 +334,13 @@ def main() -> None:
         )
         print(json.dumps(phase_eight_report.to_dict(), indent=2, sort_keys=True))
         if not phase_eight_report.passed:
+            raise SystemExit(1)
+    elif args.command == "confirm-phase-nine":
+        if not args.acknowledge_one_time_use:
+            raise SystemExit("confirmation requires --acknowledge-one-time-use")
+        phase_nine_report = run_frozen_phase_nine(Path.cwd())
+        print(json.dumps(phase_nine_report.to_dict(), indent=2, sort_keys=True))
+        if not phase_nine_report.passed:
             raise SystemExit(1)
 
 

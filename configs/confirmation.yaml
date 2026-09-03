@@ -1,0 +1,66 @@
+phase: 9
+access: one_time
+candidate_selection:
+  primary_metric: worst_confirmation_scenario_cvar_95
+  tie_breakers: [mean_confirmation_cvar_95, candidate_id]
+  candidates:
+    baseline:
+      architecture: [32, 32]
+      policy_form: direct
+      variance_observable: true
+      beta: 1.0
+      learning_rate: 0.002
+      updates: 120
+      training_cost_rate: 0.0005
+      training_steps: 21
+    full_marginal_composition:
+      architecture: [64, 64]
+      policy_form: direct
+      variance_observable: false
+      beta: 2.0
+      learning_rate: 0.001
+      updates: 120
+      training_cost_rate: 0.0
+      training_steps: 63
+    simplified_latent_beta2:
+      architecture: [32, 32]
+      policy_form: direct
+      variance_observable: false
+      beta: 2.0
+      learning_rate: 0.002
+      updates: 120
+      training_cost_rate: 0.0005
+      training_steps: 21
+training:
+  environments: 4
+  paths_per_environment: 512
+  minibatch_per_environment: 128
+  model_seed: 20261311
+  sampler_seed: 20261301
+  path_seeds: [20261321, 20261322, 20261323, 20261324]
+confirmation:
+  paths_per_scenario: 5000
+  rebalance_steps: [21, 63]
+  cost_rates: [0.0005, 0.001]
+  seeds:
+    confirmation_heston: 20261330
+    confirmation_bates: 20261331
+    confirmation_regime: 20261332
+  environments:
+    confirmation_heston:
+      v0: 0.0576
+      kappa: 1.25
+      theta: 0.0324
+      xi: 0.65
+      rho: -0.60
+    confirmation_bates:
+      heston: {v0: 0.0324, kappa: 2.7, theta: 0.0625, xi: 0.55, rho: -0.75}
+      jump_intensity: 0.6
+      mean_log_jump: -0.12
+      jump_volatility: 0.18
+    confirmation_regime:
+      transition_matrix: [[0.955, 0.045], [0.08, 0.92]]
+      initial_high_probability: 0.30
+notes:
+  confirmation_or_final_paths_previously_accessed: false
+  final_suite_generated: false
