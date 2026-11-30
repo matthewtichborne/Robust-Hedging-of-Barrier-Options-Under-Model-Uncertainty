@@ -1,6 +1,6 @@
 # Final result tables
 
-Generated deterministically from the immutable Phase 11 JSON artifacts. Lower CVaR is better.
+Generated from the archived evaluation outputs. Lower CVaR is better.
 
 ## 1. Generator parameters and validation results
 
