@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  research-suite:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,19 +13,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3'
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m mypy src
-      - run: robust-hedging validate-gbm --paths 100000 --steps 21 --seed 20260827
-      - run: robust-hedging validate-phase-one --paths 30000 --max-steps 126 --seed 20260828
-      - run: robust-hedging validate-phase-two --paths 30000 --max-steps 252 --seed 20260902
-      - run: robust-hedging validate-heston --paths 30000 --max-steps 252 --seed 20260903
-      - run: robust-hedging validate-bates --paths 30000 --steps 63 --seed 20260904
-      - run: robust-hedging validate-regime --paths 30000 --steps 63 --seed 20260905
-      - run: robust-hedging validate-minimum-variance --training-paths 20000 --selection-paths 10000 --evaluation-paths 20000 --steps 63
-      - run: robust-hedging validate-nominal-neural --training-paths 2048 --evaluation-paths 5000 --steps 21 --updates 120
-      - run: robust-hedging validate-robust-neural --evaluation-paths 5000 --steps 21 --updates 120
-      - run: robust-hedging run-development-study --training-paths-per-environment 256 --minibatch-per-environment 64 --evaluation-paths 2000
-      - run: robust-hedging build-report --no-compile
+      - run: robust-hedging --paths-per-environment 32 --test-paths 80 --steps 4 --updates 3

@@ -31,7 +31,7 @@ class GBMParameters:
 
 @dataclass(frozen=True)
 class GBMPaths:
-    """Canonical Phase 0 GBM simulation output."""
+    """GBM spot paths on a common time grid."""
 
     times: FloatArray
     spot: FloatArray
